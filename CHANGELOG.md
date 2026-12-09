@@ -2,6 +2,15 @@
 
 Toutes les évolutions notables de ChampaShop. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [SemVer](https://semver.org/lang/fr/).
 
+## [0.2.0] - Semaine 2
+
+### Ajouté
+
+- F6 Comparateur : bouton bascule « Comparer » (aria-pressed) sur les cartes et la fiche produit, 3 produits maximum avec message annoncé au 4e, sélection persistée dans le cookie `compare` (SSR), barre « Comparer (n/3) » visible pendant la navigation.
+- F6 Page `/comparer?ids=…` : l'URL est la source de vérité (rendu serveur), proposition « Remplacer ma sélection par celle-ci », URL invalide normalisée sans erreur, chargement parallèle tolérant aux échecs, bouton « Copier le lien » avec solution de repli.
+- F6 Tableau comparatif accessible (caption, en-têtes scope col/row) : meilleures valeurs signalées par un libellé texte, option « Afficher uniquement les différences », première colonne figée sur mobile.
+- F7 Produits vus récemment : cookie `recently_viewed` (10 produits, 30 jours, SSR sans flash), affichés sur l'accueil et la fiche produit, bouton « Effacer l'historique », cookie corrompu toléré.
+
 ## [0.1.0] - Semaine 1
 
 ### Ajouté
