@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CartProduct } from '~/utils/cart'
+import { categoryLabel } from '~/utils/category'
 import { formatCents, toCents } from '~/utils/money'
 
 const props = defineProps<{
@@ -32,7 +33,7 @@ function onChange(event: Event): void {
     <img :src="product.thumbnail" alt="" width="80" height="80" class="line__image" >
     <div class="line__info">
       <NuxtLink :to="`/produits/${product.id}`" class="line__title">{{ product.title }}</NuxtLink>
-      <p class="muted line__unit">{{ formatCents(toCents(product.price)) }} l'unité · {{ product.category }}</p>
+      <p class="muted line__unit">{{ formatCents(toCents(product.price)) }} l'unité · {{ categoryLabel(product.category) }}</p>
     </div>
     <div class="line__qty">
       <button

@@ -118,6 +118,11 @@ describe('buildCompareRows', () => {
     expect(row(rows, 'price').cells.map((cell) => cell.text)).toEqual([formatPrice(30), formatPrice(10), formatPrice(20)])
   })
 
+  it('affiche la catégorie avec son libellé lisible et non le slug', () => {
+    const labelled = buildCompareRows([makeProduct({ category: 'home-decoration' }), makeProduct({ id: 2, category: 'beauty' })])
+    expect(row(labelled, 'category').cells.map((cell) => cell.text)).toEqual(['Home Decoration', 'Beauty'])
+  })
+
   it('met en avant le prix le plus bas avec un libellé texte', () => {
     const price = row(rows, 'price')
     expect(price.cells.map((cell) => cell.best)).toEqual([false, true, false])
