@@ -79,7 +79,7 @@ app/
 ├── assets/css/main.css      # Design tokens, mode sombre, styles communs
 ├── components/              # Composants d'affichage (props/emits typés)
 ├── composables/             # useProductsApi (accès API), useDebouncedCallback, useRecentlyViewed
-├── layouts/default.vue      # En-tête, navigation, lien d'évitement
+├── layouts/default.vue      # En-tête, navigation, lien d'évitement, barre du comparateur
 ├── middleware/auth.ts       # Protège /compte
 ├── pages/                   # Routage par fichiers
 ├── plugins/auth.ts          # Charge l'utilisateur pendant le rendu serveur
@@ -197,6 +197,8 @@ git push -u origin feature/<n°>-<desc>
 # puis ouvrir la PR vers develop sur GitHub et demander une review
 ```
 
+**Ordre des branches (semaine 1)** : installation des modules → CI/qualité → promotions (F4) → catalogue (F1) → fiche produit (F2) → panier (F3) → authentification (F5) → README → release v0.1.0. Une branche ne démarre que lorsque la précédente est mergée dans `develop` : la fiche produit réutilise des briques du catalogue (`RatingStars`, `utils/stock.ts`, le layout), et le store du panier appelle `computeCart` (F4).
+
 **Ordre des branches (semaine 2)** : sélection du comparateur (F6) → vus récemment (F7) → page `/comparer` → tableau comparatif → release v0.2.0. La page `/comparer` réutilise les fonctions de sélection de la première branche, et le tableau s'ajoute à la page. Le hotfix de l'issue #29 s'est intercalé à la fin, à partir du tag `v0.1.0`.
 
 **Hotfix et versions**
@@ -204,13 +206,11 @@ git push -u origin feature/<n°>-<desc>
 | Version | Contenu |
 | --- | --- |
 | `v0.1.0` | Semaine 1 : catalogue, fiche produit, panier, promotions, authentification |
-| `v0.1.1` | Hotfix #29 (libellé de catégorie) dans le fil d'Ariane et le panier. Le tag pointe sur le commit fait avant la review : il contient encore un reformatage Prettier sans effet et n'a pas la correction du tableau du comparateur, qui n'existe pas en v0.1.0 |
+| `v0.1.1` | Hotfix #29 (libellé de catégorie) dans le fil d'Ariane et le panier. Le tag pointe sur le commit fait avant la review : il contient encore un reformatage Prettier sans effet sur l'affichage (mais avec 2 avertissements ESLint) et n'a pas la correction du tableau du comparateur, qui n'existe pas en v0.1.0 |
 | `v0.2.0` | Semaine 2 : comparateur (F6) et produits vus récemment (F7) |
 | `v0.2.1` | Version complète du correctif #29 (fil d'Ariane, panier et tableau du comparateur), lien du site corrigé |
 
 Le hotfix part du tag `v0.1.0` (et non de `develop`) pour que le travail en cours n'arrive pas en production. Un tag publié n'est jamais déplacé : quand il manquait une partie du correctif, nous avons publié une nouvelle version.
-
-**Ordre des branches (semaine 1)** : installation des modules → CI/qualité → promotions (F4) → catalogue (F1) → fiche produit (F2) → panier (F3) → authentification (F5) → README → release v0.1.0. Une branche ne démarre que lorsque la précédente est mergée dans `develop` : la fiche produit réutilise des briques du catalogue (`RatingStars`, `utils/stock.ts`, le layout), et le store du panier appelle `computeCart` (F4).
 
 ## Répartition des rôles
 
