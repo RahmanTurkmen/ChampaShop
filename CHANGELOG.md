@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables de ChampaShop. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [SemVer](https://semver.org/lang/fr/).
 
+## [0.2.1] - Correctif
+
+### Corrigé
+
+- La catégorie s'affiche avec son libellé lisible (« Home Decoration ») et non plus avec son slug technique (« home-decoration ») dans le fil d'Ariane de la fiche produit, les lignes du panier et le tableau du comparateur (#29). Cette version regroupe tout le correctif : le tag `v0.1.1` ne contient pas la correction du tableau du comparateur, qui n'existe pas en v0.1.0.
+
 ## [0.2.0] - Semaine 2
 
 ### Ajouté
