@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables de ChampaShop. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [SemVer](https://semver.org/lang/fr/).
 
+## [0.1.1] - Correctif
+
+### Corrigé
+
+- Le fil d'Ariane de la fiche produit et les lignes du panier affichaient le slug technique de la catégorie (« home-decoration ») au lieu du libellé lisible (« Home Decoration ») utilisé par le filtre du catalogue. Ajout de `categoryLabel` dans `utils/category.ts`, avec un test de non-régression (#29).
+
 ## [0.1.0] - Semaine 1
 
 ### Ajouté
