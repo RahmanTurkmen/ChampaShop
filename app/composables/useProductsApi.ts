@@ -1,5 +1,12 @@
-import type { Category, Product, ProductSummary, ProductsResponse } from '~/types/dummyjson'
-import { PRODUCT_SUMMARY_FIELDS } from '~/types/dummyjson'
+import type {
+  Category,
+  CompareThumbnail,
+  Product,
+  ProductSummary,
+  ProductsResponse,
+  RecentlyViewedProduct,
+} from '~/types/dummyjson'
+import { COMPARE_THUMBNAIL_FIELDS, PRODUCT_SUMMARY_FIELDS, RECENTLY_VIEWED_FIELDS } from '~/types/dummyjson'
 import {
   PAGE_SIZE,
   filterProducts,
@@ -25,6 +32,8 @@ export interface ProductsApi {
   getCategories: (signal?: AbortSignal) => Promise<Category[]>
   getProduct: (id: number, signal?: AbortSignal) => Promise<Product>
   getCartProduct: (id: number, signal?: AbortSignal) => Promise<CartProduct>
+  getCompareThumbnail: (id: number, signal?: AbortSignal) => Promise<CompareThumbnail>
+  getRecentlyViewedProduct: (id: number, signal?: AbortSignal) => Promise<RecentlyViewedProduct>
 }
 
 /**
@@ -108,5 +117,9 @@ export function useProductsApi(): ProductsApi {
     getProduct: (id, signal) => get<Product>(`/products/${id}`, {}, signal),
     getCartProduct: (id, signal) =>
       get<CartProduct>(`/products/${id}`, { select: CART_PRODUCT_FIELDS.join(',') }, signal),
+    getCompareThumbnail: (id, signal) =>
+      get<CompareThumbnail>(`/products/${id}`, { select: COMPARE_THUMBNAIL_FIELDS.join(',') }, signal),
+    getRecentlyViewedProduct: (id, signal) =>
+      get<RecentlyViewedProduct>(`/products/${id}`, { select: RECENTLY_VIEWED_FIELDS.join(',') }, signal),
   }
 }
