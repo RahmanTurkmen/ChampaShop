@@ -3,6 +3,7 @@
  * et détection des lignes identiques. Le composant CompareTable.vue ne fait qu'afficher.
  */
 import type { Dimensions, Product } from '~/types/dummyjson'
+import { categoryLabel } from './category'
 import { formatPrice } from './money'
 import { discountBadge } from './stock'
 
@@ -102,7 +103,7 @@ const ROWS: RowDefinition[] = [
     best: { value: (product) => product.stock, rule: 'max', label: 'Stock le plus élevé' },
   },
   { key: 'brand', label: 'Marque', text: (product) => product.brand ?? 'Non renseignée' },
-  { key: 'category', label: 'Catégorie', text: (product) => product.category },
+  { key: 'category', label: 'Catégorie', text: (product) => categoryLabel(product.category) },
   { key: 'weight', label: 'Poids', text: (product) => String(product.weight) },
   {
     key: 'dimensions',
