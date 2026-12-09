@@ -3,7 +3,7 @@
 Vitrine en ligne de la boutique fictive **ChampaShop**, construite avec Nuxt 4, Vue 3 (`<script setup>`), TypeScript strict, Pinia et Vitest. Les données viennent de l'API [DummyJSON](https://dummyjson.com).
 
 - **Site en ligne** : https://champashop-psi.vercel.app (branche `main`, mise à jour à chaque release)
-- **Version actuelle** : v0.1.0 (semaine 1)
+- **Version actuelle** : v0.2.1 (semaine 2)
 
 ## Sommaire
 
