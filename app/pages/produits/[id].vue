@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart'
+import { categoryLabel } from '~/utils/category'
 import { getHttpStatus } from '~/utils/http'
 import { formatPrice } from '~/utils/money'
 import { discountBadge, stockStatus, type StockStatus } from '~/utils/stock'
@@ -67,7 +68,7 @@ useSeoMeta({
       <NuxtLink to="/produits">Catalogue</NuxtLink>
       <span aria-hidden="true"> / </span>
       <NuxtLink :to="{ path: '/produits', query: { category: product.category } }">
-        {{ product.category }}
+        {{ categoryLabel(product.category) }}
       </NuxtLink>
     </nav>
 
