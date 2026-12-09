@@ -2,7 +2,7 @@
 
 Vitrine en ligne de la boutique fictive **ChampaShop**, construite avec Nuxt 4, Vue 3 (`<script setup>`), TypeScript strict, Pinia et Vitest. Les données viennent de l'API [DummyJSON](https://dummyjson.com).
 
-- **Site en ligne** : https://champashop.vercel.app (branche `main`, mise à jour à chaque release)
+- **Site en ligne** : https://champashop-psi.vercel.app (branche `main`, mise à jour à chaque release)
 - **Version actuelle** : v0.1.0 (semaine 1)
 
 ## Sommaire
@@ -56,7 +56,7 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) lance `install → lint → ty
 
 Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 
-- **Production** : chaque merge dans `main` (donc à chaque release) met à jour https://champashop.vercel.app.
+- **Production** : chaque merge dans `main` (donc à chaque release) met à jour https://champashop-psi.vercel.app.
 - **Previews** : chaque branche poussée obtient son propre déploiement. Le bot Vercel poste le lien en commentaire de la PR, ce qui permet de tester une fonctionnalité pendant la review. Ces previews sont protégées : il faut être connecté avec un compte Vercel membre du projet.
 - **Variables d'environnement** : à définir dans les réglages du projet Vercel (mêmes noms que dans le tableau [Installation](#installation)). `NUXT_PUBLIC_SITE_URL` doit valoir l'URL de production, sinon le sitemap et les balises Open Graph pointent vers `http://localhost:3000`.
 
