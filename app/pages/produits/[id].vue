@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart'
+import { categoryLabel } from '~/utils/category'
 import { getHttpStatus } from '~/utils/http'
 import { formatPrice } from '~/utils/money'
 import { discountBadge, stockStatus, type StockStatus } from '~/utils/stock'
@@ -16,8 +17,9 @@ if (!Number.isInteger(productId) || productId <= 0) {
   throw createError({ statusCode: 404, statusMessage: 'Produit introuvable', fatal: true })
 }
 
-const { data: product, error } = await useAsyncData(`product:${productId}`, (_nuxtApp, { signal }) =>
-  api.getProduct(productId, signal),
+const { data: product, error } = await useAsyncData(
+  `product:${productId}`,
+  (_nuxtApp, { signal }) => api.getProduct(productId, signal),
 )
 
 // Identifiant inexistant (l'API répond 404) : on renvoie une vraie page 404, pas une page vide
@@ -35,7 +37,9 @@ const badge = computed<string | null>(() => discountBadge(product.value?.discoun
 const inCart = computed<number>(() => cart.quantityOf(productId))
 // Limite connue : le stock utilisé ici est celui chargé avec la page. S'il baisse pendant que
 // la page reste ouverte, il n'est pas relu avant l'ajout. Il est revérifié au rechargement de /panier.
-const canAddMore = computed<boolean>(() => stock.value.available && inCart.value < (product.value?.stock ?? 0))
+const canAddMore = computed<boolean>(
+  () => stock.value.available && inCart.value < (product.value?.stock ?? 0),
+)
 const addMessage = ref<string | null>(null)
 
 function addToCart(): void {
@@ -64,7 +68,7 @@ useSeoMeta({
       <NuxtLink to="/produits">Catalogue</NuxtLink>
       <span aria-hidden="true"> / </span>
       <NuxtLink :to="{ path: '/produits', query: { category: product.category } }">
-        {{ product.category }}
+        {{ categoryLabel(product.category) }}
       </NuxtLink>
     </nav>
 
@@ -127,7 +131,11 @@ useSeoMeta({
     <section v-if="product.reviews.length > 0" class="reviews" aria-labelledby="reviews-title">
       <h2 id="reviews-title">Avis clients</h2>
       <ul>
-        <li v-for="review in product.reviews" :key="`${review.reviewerEmail}-${review.date}`" class="card review">
+        <li
+          v-for="review in product.reviews"
+          :key="`${review.reviewerEmail}-${review.date}`"
+          class="card review"
+        >
           <RatingStars :rating="review.rating" />
           <p>{{ review.comment }}</p>
           <p class="muted">{{ review.reviewerName }}</p>
