@@ -30,12 +30,10 @@ function onChange(event: Event): void {
 
 <template>
   <li class="line card">
-    <img :src="product.thumbnail" alt="" width="80" height="80" class="line__image" />
+    <img :src="product.thumbnail" alt="" width="80" height="80" class="line__image" >
     <div class="line__info">
       <NuxtLink :to="`/produits/${product.id}`" class="line__title">{{ product.title }}</NuxtLink>
-      <p class="muted line__unit">
-        {{ formatCents(toCents(product.price)) }} l'unité · {{ categoryLabel(product.category) }}
-      </p>
+      <p class="muted line__unit">{{ formatCents(toCents(product.price)) }} l'unité · {{ categoryLabel(product.category) }}</p>
     </div>
     <div class="line__qty">
       <button
@@ -55,7 +53,7 @@ function onChange(event: Event): void {
         :max="product.stock"
         :value="quantity"
         @change="onChange"
-      />
+      >
       <button
         type="button"
         class="btn btn--secondary"
