@@ -15,7 +15,7 @@ Toutes les évolutions notables de ChampaShop. Format inspiré de [Keep a Change
 
 ### Corrigé
 
-- Le fil d'Ariane de la fiche produit et les lignes du panier affichaient le slug technique de la catégorie (« home-decoration ») au lieu du libellé lisible (« Home Decoration ») utilisé par le filtre du catalogue. Ajout de `categoryLabel` dans `utils/category.ts`, avec un test de non-régression (#29).
+- Le fil d'Ariane de la fiche produit et les lignes du panier affichaient le slug technique de la catégorie (« home-decoration ») au lieu du libellé lisible (« Home Decoration ») utilisé par le filtre du catalogue. Ajout de `categoryLabel` dans `utils/category.ts`, avec un test de non-régression (#29). Le tableau du comparateur (introduit en 0.2.0) utilise le même libellé.
 
 ## [0.1.0] - Semaine 1
 
