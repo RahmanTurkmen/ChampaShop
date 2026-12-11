@@ -14,7 +14,7 @@ export default defineNuxtConfig({
       title: 'Boutique en ligne',
       meta: [
         { name: 'description', content: 'ChampaShop : la boutique en ligne rapide et accessible.' },
-        { name: 'theme-color', content: '#17493a' },
+        { name: 'theme-color', content: '#6b1f33' },
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
     },

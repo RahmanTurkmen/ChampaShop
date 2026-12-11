@@ -370,7 +370,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
 .nav__count {
   background: var(--color-accent);
-  color: #1b1505;
+  color: var(--color-on-accent);
 }
 
 @keyframes badge-pop {

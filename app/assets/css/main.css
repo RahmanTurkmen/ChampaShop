@@ -1,29 +1,30 @@
 /*
  * ChampaShop : design system
- * Une boutique de la région Champagne : papier chaud, vert bouteille, or pâle.
+ * Une boutique de la région Champagne : papier chaud, bordeaux, rose pâle.
  * Polices système uniquement (aucun téléchargement) : serif éditorial pour les titres.
  */
 :root {
   /* Couleurs */
-  --color-bg: #f5f0e6;
-  --color-surface: #fffdf8;
-  --color-surface-muted: #ece5d5;
-  --color-text: #1c1a16;
-  --color-text-muted: #5a5548;
-  --color-border: #ddd4c0;
-  --color-border-strong: #857d6b; /* bordures de champs : ≥ 3:1 sur la surface */
-  --color-primary: #17493a;
-  --color-primary-hover: #0f3328;
-  --color-on-primary: #fffdf8;
-  --color-accent: #b8862b;
-  --color-accent-soft: #f1e2bd;
+  --color-bg: #f7f0ed;
+  --color-surface: #fffcfa;
+  --color-surface-muted: #efe3df;
+  --color-text: #1f1517;
+  --color-text-muted: #5e4f52;
+  --color-border: #e1d2cd;
+  --color-border-strong: #8a7479; /* bordures de champs : ≥ 3:1 sur la surface */
+  --color-primary: #6b1f33;
+  --color-primary-hover: #4e1424;
+  --color-on-primary: #fffcfa;
+  --color-accent: #b0405f;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f3d9df;
   --color-danger: #a61b1b;
   --color-warning: #8a4b08;
   --color-success: #1d6b3a;
   --color-badge: #a61b1b;
   --color-star: #b8862b;
-  --color-focus: #9a4b00;
-  --color-header: rgb(245 240 230 / 0.82);
+  --color-focus: #b3261e;
+  --color-header: rgb(247 240 237 / 0.82);
 
   /* Typographie */
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -47,25 +48,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f1411;
-    --color-surface: #171e19;
-    --color-surface-muted: #212a23;
-    --color-text: #f1ecdf;
-    --color-text-muted: #c3bdaa;
-    --color-border: #2c372e;
-    --color-border-strong: #7f8a7b;
-    --color-primary: #e6c677;
-    --color-primary-hover: #f3dba0;
-    --color-on-primary: #1b1505;
-    --color-accent: #e6c677;
-    --color-accent-soft: #3a3217;
+    --color-bg: #150e10;
+    --color-surface: #1f1517;
+    --color-surface-muted: #2b1d21;
+    --color-text: #f4eaea;
+    --color-text-muted: #cdbcbf;
+    --color-border: #3a2a2e;
+    --color-border-strong: #8a7479;
+    --color-primary: #f0a3b5;
+    --color-primary-hover: #f8c4d0;
+    --color-on-primary: #2a0a14;
+    --color-accent: #f0a3b5;
+    --color-on-accent: #2a0a14;
+    --color-accent-soft: #3d1a25;
     --color-danger: #ff9b9b;
     --color-warning: #f2c374;
     --color-success: #8fdca6;
     --color-badge: #c62d2d;
     --color-star: #e6c677;
-    --color-focus: #ffc857;
-    --color-header: rgb(15 20 17 / 0.82);
+    --color-focus: #ffb3c1;
+    --color-header: rgb(21 14 16 / 0.82);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.6);
     --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 36px -16px rgb(0 0 0 / 0.8);
