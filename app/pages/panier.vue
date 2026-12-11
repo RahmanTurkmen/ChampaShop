@@ -17,7 +17,8 @@ useSeoMeta({
 
 <template>
   <div>
-    <h1 class="page-title">Panier</h1>
+    <p class="eyebrow cart__eyebrow">Votre sélection</p>
+    <h1 class="cart__title">Panier</h1>
 
     <p class="cart__notice" role="status" aria-live="polite">{{ cart.notice }}</p>
 
@@ -59,6 +60,17 @@ useSeoMeta({
 </template>
 
 <style scoped>
+.cart__eyebrow {
+  margin-top: 40px;
+}
+
+.cart__title {
+  margin: 0 0 28px;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
 .cart {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);

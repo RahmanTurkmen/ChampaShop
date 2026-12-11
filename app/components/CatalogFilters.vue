@@ -164,11 +164,14 @@ function onSelectChange(): void {
 <style scoped>
 .filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
-  padding: 20px;
-  margin-bottom: 28px;
-  align-items: end;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg);
+  border-width: 2px;
+  border-color: var(--color-text);
+  box-shadow: 6px 6px 0 var(--color-accent);
 }
 
 .filters__search {

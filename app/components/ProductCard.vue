@@ -43,9 +43,9 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
 
 .product:hover,
 .product:focus-within {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-  border-color: var(--color-border-strong);
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--color-accent);
+  border-color: var(--color-text);
 }
 
 .product__link {
@@ -110,7 +110,8 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
 }
 
 .product__actions {

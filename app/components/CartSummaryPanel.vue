@@ -69,7 +69,9 @@ function removeCode(): void {
 
 <style scoped>
 .summary {
-  padding: 24px;
+  border: 2px dashed var(--color-text);
+  box-shadow: 8px 8px 0 var(--color-accent);
+  padding: 28px;
   position: sticky;
   top: 92px;
 }

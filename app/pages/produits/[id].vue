@@ -75,7 +75,7 @@ useSeoMeta({
     <article class="product">
       <ProductGallery :images="product.images" :title="product.title" />
 
-      <div class="product__info">
+      <div class="product__info card">
         <p v-if="product.brand" class="product__brand muted">{{ product.brand }}</p>
         <h1 class="product__title">{{ product.title }}</h1>
         <RatingStars :rating="product.rating" />
@@ -166,6 +166,16 @@ useSeoMeta({
   animation: rise 0.6s var(--ease-out) both;
 }
 
+.product__info {
+  align-self: start;
+  position: sticky;
+  top: 92px;
+  padding: clamp(20px, 3vw, 36px);
+  border-width: 2px;
+  border-color: var(--color-text);
+  box-shadow: 8px 8px 0 var(--color-accent);
+}
+
 .product__brand {
   margin: 0;
   text-transform: uppercase;
@@ -175,7 +185,9 @@ useSeoMeta({
 
 .product__title {
   margin: 4px 0 12px;
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .product__price {
@@ -183,7 +195,8 @@ useSeoMeta({
   align-items: center;
   gap: 12px;
   font-family: var(--font-display);
-  font-size: 2.2rem;
+  font-size: 3rem;
+  letter-spacing: -0.03em;
   font-weight: 700;
   margin: 20px 0 12px;
 }

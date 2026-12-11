@@ -41,6 +41,16 @@ const selectedImage = computed<string>(() => props.images[selectedIndex.value] ?
   border-radius: var(--radius-lg);
 }
 
+.gallery {
+  display: grid;
+  gap: 12px;
+}
+
+.gallery__main {
+  border-width: 2px;
+  border-color: var(--color-text);
+}
+
 .gallery__main img {
   width: 100%;
   height: 100%;

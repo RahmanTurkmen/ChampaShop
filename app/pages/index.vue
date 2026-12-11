@@ -8,6 +8,17 @@ useSeoMeta({
   ogType: 'website',
 })
 
+const ticker = ['−10 % beauté dès 3 articles', 'Code TROYES10', 'Livraison offerte dès 80 €', 'Comparateur de produits', 'Retours simples']
+
+const shelves = [
+  { name: 'Beauté', slug: 'beauty' },
+  { name: 'Parfums', slug: 'fragrances' },
+  { name: 'Mobilier', slug: 'furniture' },
+  { name: 'Épicerie', slug: 'groceries' },
+  { name: 'Ordinateurs', slug: 'laptops' },
+  { name: 'Smartphones', slug: 'smartphones' },
+]
+
 const highlights = [
   { title: 'Beauté', text: '−10 % dès 3 articles beauté achetés.', to: '/produits?category=beauty' },
   { title: 'Code TROYES10', text: '−10,00 € dès 50,00 € d’achat.', to: '/produits' },
@@ -31,6 +42,27 @@ const highlights = [
         </NuxtLink>
         <NuxtLink to="/produits?category=beauty" class="btn btn--secondary">Rayon beauté</NuxtLink>
       </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span v-for="n in 4" :key="n" class="ticker__group">
+          <span v-for="item in ticker" :key="item" class="ticker__item">{{ item }}</span>
+        </span>
+      </div>
+    </div>
+
+    <section class="shelves reveal" aria-labelledby="shelves-title">
+      <h2 id="shelves-title">Les rayons</h2>
+      <ul class="shelves__list">
+        <li v-for="(shelf, index) in shelves" :key="shelf.slug">
+          <NuxtLink :to="`/produits?category=${shelf.slug}`" class="shelf">
+            <span class="shelf__num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="shelf__name">{{ shelf.name }}</span>
+            <span class="shelf__arrow" aria-hidden="true">↗</span>
+          </NuxtLink>
+        </li>
+      </ul>
     </section>
 
     <section class="offers-section reveal" aria-labelledby="offers-title">
@@ -72,9 +104,9 @@ const highlights = [
 
 .hero .hero__title {
   animation-delay: 80ms;
-  max-width: 14ch;
+  max-width: 11ch;
   margin: 0 0 20px;
-  font-size: clamp(2.6rem, 7.5vw, 5.4rem);
+  font-size: clamp(3rem, 10vw, 8rem);
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -144,6 +176,109 @@ const highlights = [
     transform: translate(-18px, -520px);
     opacity: 0;
   }
+}
+
+.ticker {
+  overflow: hidden;
+  margin: 40px calc(50% - 50vw) 0;
+  padding: 14px 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transform: rotate(-1deg);
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker 40s linear infinite;
+}
+
+.ticker__group {
+  display: flex;
+}
+
+.ticker__item {
+  padding: 0 28px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.ticker__item::after {
+  content: '✦';
+  margin-left: 56px;
+  font-style: normal;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.shelves {
+  margin-top: 72px;
+}
+
+.shelves h2 {
+  margin: 0 0 24px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.shelves__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 40px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--color-text);
+}
+
+.shelf {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    padding var(--duration) var(--ease-out),
+    color var(--duration-fast) ease;
+}
+
+.shelf__num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.shelf__name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  letter-spacing: -0.02em;
+}
+
+.shelf__arrow {
+  font-size: 1.6rem;
+  opacity: 0;
+  transform: translate(-8px, 8px);
+  transition:
+    opacity var(--duration) ease,
+    transform var(--duration) var(--ease-out);
+}
+
+.shelf:hover {
+  padding-left: 16px;
+  color: var(--color-primary);
+}
+
+.shelf:hover .shelf__arrow {
+  opacity: 1;
+  transform: none;
 }
 
 .offers-section {

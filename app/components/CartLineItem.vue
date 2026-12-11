@@ -73,17 +73,30 @@ function onChange(event: Event): void {
 
 <style scoped>
 .line {
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.line:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--color-accent);
+}
+
+.line {
   display: grid;
   grid-template-columns: 80px 1fr auto auto auto;
   align-items: center;
-  gap: 16px;
-  padding: 12px;
+  gap: 20px;
+  padding: 16px;
 }
 
 .line__image {
   width: 80px;
   height: 80px;
   object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
 }
 
 .line__title {
@@ -102,7 +115,9 @@ function onChange(event: Event): void {
 }
 
 .line__qty .btn {
-  padding: 0 12px;
+  padding: 0;
+  width: 44px;
+  font-size: 1.2rem;
 }
 
 .line__input {

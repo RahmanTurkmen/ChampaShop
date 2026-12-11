@@ -77,15 +77,22 @@ const resultLabel = computed<string>(() => {
 
 <template>
   <div>
-    <h1 class="page-title">Catalogue</h1>
+    <header class="catalog__head">
+      <p class="eyebrow">Tout le rayon</p>
+      <h1 class="catalog__title">Catalogue</h1>
+    </header>
 
+    <div class="catalog__layout">
+    <aside class="catalog__side">
     <CatalogFilters
       :state="state"
       :categories="categories"
       @search="(q) => updateUrl({ q }, true)"
       @apply="(patch) => updateUrl(patch)"
     />
+    </aside>
 
+    <div class="catalog__main">
     <p class="catalog__count muted" role="status" aria-live="polite">
       <template v-if="status === 'pending'">Chargement des produits…</template>
       <template v-else-if="catalog">{{ resultLabel }}</template>
@@ -114,14 +121,49 @@ const resultLabel = computed<string>(() => {
 
       <CatalogPagination :page="catalog.page" :page-count="catalog.pageCount" :link-for="linkFor" />
     </template>
+    </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.catalog__head {
+  margin: 40px 0 32px;
+}
+
+.catalog__title {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.catalog__layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.catalog__side {
+  position: sticky;
+  top: 92px;
+}
+
+@media (max-width: 960px) {
+  .catalog__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog__side {
+    position: static;
+  }
+}
+
 .catalog__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
   list-style: none;
   padding: 0;
   margin: 0;
