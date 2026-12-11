@@ -1,11 +1,13 @@
 /**
  * Logique pure du panier (F3) : format du cookie et règles de quantité.
+ * Fusion du panier visiteur avec celui du compte à la connexion (F9a).
  *
  * Le cookie est limité à ~4 Ko : on n'y stocke que { id, qty } par ligne
  * (≈ 20 octets par produit). Titre, prix, catégorie et stock sont rechargés depuis l'API.
  */
 import type { Product } from '~/types/dummyjson'
 import type { CartLine } from './promotions'
+import { isValidId } from './ids'
 import { toCents } from './money'
 
 /** Ce qui est réellement stocké dans le cookie */
@@ -95,4 +97,95 @@ export function toPromotionLines(
       },
     ]
   })
+}
+
+/** Ligne exploitable pour une fusion : identifiant valide et quantité entière strictement positive */
+function isMergeableLine(line: CookieCartLine): boolean {
+  return isValidId(line.id) && Number.isInteger(line.qty) && line.qty > 0
+}
+
+/**
+ * Regroupe les lignes valides par produit, dans l'ordre de première apparition.
+ * Un produit en double dans la même liste garde sa plus grande quantité.
+ */
+function maxQuantityById(lines: CookieCartLine[]): Map<number, number> {
+  const quantities = new Map<number, number>()
+  for (const line of lines) {
+    if (!isMergeableLine(line)) continue
+    quantities.set(line.id, Math.max(quantities.get(line.id) ?? 0, line.qty))
+  }
+  return quantities
+}
+
+/** Stock utilisable d'un produit, ou 0 s'il est inconnu, invalide ou épuisé */
+function usableStock(stockById: Record<number, number>, id: number): number {
+  const stock = stockById[id]
+  if (stock === undefined || !Number.isFinite(stock)) return 0
+  return Math.max(0, Math.floor(stock))
+}
+
+/**
+ * Fusionne le panier du visiteur (cookie) et celui de son compte (F9a).
+ *
+ * - Produit présent des deux côtés : on garde la plus grande des deux quantités, pas la somme.
+ *   Les deux paniers expriment la même intention d'achat (souvent le même panier, commencé
+ *   connecté puis repris en invité) : additionner doublerait les articles à chaque connexion.
+ * - Produit présent d'un seul côté : conservé.
+ * - Toute quantité est plafonnée au stock. Le plafond est appliqué ici, dans la fonction pure,
+ *   pour que le panier fusionné soit toujours valide, quel que soit l'appelant, et testable.
+ * - Ligne ignorée si l'identifiant est invalide, si la quantité n'est pas un entier > 0, ou si
+ *   le stock est inconnu (absent de `stockById`) ou nul : mieux vaut écarter une ligne que
+ *   laisser passer un panier qu'on ne peut pas vérifier.
+ * - Ordre stable : produits du visiteur dans leur ordre, puis ceux du compte. Au plus
+ *   `MAX_CART_LINES` lignes (taille du cookie), celles du visiteur passant en premier.
+ * - Fonction pure : les tableaux et lignes reçus ne sont jamais modifiés.
+ */
+export function mergeCarts(
+  guest: CookieCartLine[],
+  account: CookieCartLine[],
+  stockById: Record<number, number>,
+): CookieCartLine[] {
+  const guestQuantities = maxQuantityById(guest)
+  const accountQuantities = maxQuantityById(account)
+  // Un Set garde l'ordre d'insertion : d'abord les produits du visiteur, puis les nouveaux du compte
+  const ids = new Set([...guestQuantities.keys(), ...accountQuantities.keys()])
+
+  const merged: CookieCartLine[] = []
+  for (const id of ids) {
+    const wanted = Math.max(guestQuantities.get(id) ?? 0, accountQuantities.get(id) ?? 0)
+    const qty = Math.min(wanted, usableStock(stockById, id))
+    if (qty > 0) merged.push({ id, qty })
+  }
+  return merged.slice(0, MAX_CART_LINES)
+}
+
+export interface MergeSummary {
+  /** Nombre de produits du compte ajoutés au panier du visiteur, ou dont la quantité a augmenté */
+  count: number
+  /** Message à annoncer (région aria-live), ou null s'il n'y a rien à dire */
+  message: string | null
+}
+
+/**
+ * Résume une fusion pour le message annoncé (F9a) : on compte les produits venant du compte
+ * dont la quantité finale dépasse celle que le visiteur avait déjà. Un produit du compte écarté
+ * (rupture) ou ramené par le stock à la quantité du visiteur n'est pas compté.
+ */
+export function describeMerge(
+  guest: CookieCartLine[],
+  account: CookieCartLine[],
+  merged: CookieCartLine[],
+): MergeSummary {
+  const guestQuantities = maxQuantityById(guest)
+  const accountIds = new Set(maxQuantityById(account).keys())
+  const count = merged.filter(
+    (line) => accountIds.has(line.id) && line.qty > (guestQuantities.get(line.id) ?? 0),
+  ).length
+
+  if (count === 0) return { count, message: null }
+  const message =
+    count === 1
+      ? '1 article de votre compte a été ajouté à votre panier.'
+      : `${count} articles de votre compte ont été ajoutés à votre panier.`
+  return { count, message }
 }
