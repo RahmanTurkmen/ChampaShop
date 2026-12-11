@@ -169,9 +169,8 @@ function onSelectChange(): void {
   padding: 24px;
   margin-bottom: 24px;
   border-radius: var(--radius-lg);
-  border-width: 2px;
+  border-width: 1px;
   border-color: var(--color-text);
-  box-shadow: 6px 6px 0 var(--color-accent);
 }
 
 .filters__search {

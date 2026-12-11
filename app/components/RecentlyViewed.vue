@@ -5,6 +5,8 @@ import { formatPrice } from '~/utils/money'
 const props = defineProps<{
   /** Produit courant à exclure de la liste (ex. : sa propre fiche produit) */
   excludeId?: number
+  /** Affiche un message quand l'historique est vide (accueil) au lieu de masquer la section */
+  showEmpty?: boolean
 }>()
 
 const api = useProductsApi()
@@ -51,41 +53,53 @@ async function handleClear(): Promise<void> {
 </script>
 
 <template>
-  <section v-if="products && products.length > 0" class="recently-viewed" aria-labelledby="recently-viewed-title">
+  <section
+    v-if="(products && products.length > 0) || showEmpty"
+    class="recently-viewed"
+    aria-labelledby="recently-viewed-title"
+  >
     <div class="recently-viewed__header">
-      <h2 id="recently-viewed-title">Vus récemment</h2>
-      <button type="button" class="btn btn--secondary" @click="handleClear">
+      <h2 id="recently-viewed-title" class="recently-viewed__title">Vus récemment</h2>
+      <button v-if="products && products.length > 0" type="button" class="chip" @click="handleClear">
         Effacer l'historique
       </button>
     </div>
 
-    <ul class="recently-viewed__list">
+    <ul v-if="products && products.length > 0" class="recently-viewed__list">
       <li v-for="product in products" :key="product.id">
-        <NuxtLink :to="`/produits/${product.id}`" class="recently-viewed__card card">
+        <NuxtLink :to="`/produits/${product.id}`" class="recently-viewed__card">
           <img :src="product.thumbnail" alt="" width="120" height="120" class="recently-viewed__image" >
-          <p class="recently-viewed__title">{{ product.title }}</p>
+          <p class="recently-viewed__name">{{ product.title }}</p>
           <p class="recently-viewed__price">{{ formatPrice(product.price) }}</p>
         </NuxtLink>
       </li>
     </ul>
+    <p v-else class="recently-viewed__empty muted">
+      Les produits que vous consultez apparaîtront ici, pour les retrouver en un clic.
+      <NuxtLink to="/produits">Parcourir le catalogue</NuxtLink>
+    </p>
   </section>
 </template>
 
 <style scoped>
 .recently-viewed {
-  margin-top: 72px;
+  margin-top: clamp(64px, 9vw, 112px);
 }
 
 .recently-viewed__header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-text);
 }
 
-.recently-viewed__header h2 {
+.recently-viewed__title {
   margin: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
 }
 
 .recently-viewed__list {
@@ -94,33 +108,37 @@ async function handleClear(): Promise<void> {
   gap: 16px;
   list-style: none;
   padding: 0;
-  margin: 16px 0 0;
+  margin: 0;
 }
 
 .recently-viewed__card {
   display: block;
-  padding: 12px;
   color: inherit;
   text-decoration: none;
-  transition:
-    transform var(--duration) var(--ease-out),
-    box-shadow var(--duration) var(--ease-out);
+  transition: transform var(--duration) var(--ease-out);
 }
 
 .recently-viewed__card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
   color: inherit;
 }
 
 .recently-viewed__image {
   width: 100%;
-  height: 120px;
+  aspect-ratio: 1;
+  padding: 10%;
   object-fit: contain;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
 }
 
-.recently-viewed__title {
-  margin: 8px 0 4px;
+.recently-viewed__card:hover .recently-viewed__image {
+  border-color: var(--color-text);
+}
+
+.recently-viewed__name {
+  margin: 10px 0 2px;
+  font-size: 0.9rem;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -131,5 +149,11 @@ async function handleClear(): Promise<void> {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
+}
+
+.recently-viewed__empty {
+  margin: 0;
+  padding: 32px;
+  border: 1px dashed var(--color-border-strong);
 }
 </style>

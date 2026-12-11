@@ -30,8 +30,8 @@
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 
   /* Formes */
-  --radius: 12px;
-  --radius-lg: 20px;
+  --radius: 3px;
+  --radius-lg: 6px;
   --shadow-sm: 0 1px 2px rgb(60 45 15 / 0.06);
   --shadow: 0 1px 2px rgb(60 45 15 / 0.05), 0 8px 24px -12px rgb(60 45 15 / 0.18);
   --shadow-lift: 0 2px 4px rgb(60 45 15 / 0.06), 0 18px 36px -16px rgb(60 45 15 / 0.32);
@@ -171,12 +171,13 @@ code {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 22px;
+  padding: 0 24px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius);
   font: inherit;
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
   text-decoration: none;
   cursor: pointer;
   background: var(--color-primary);
@@ -276,7 +277,92 @@ code {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+}
+
+.dialog {
+  width: min(92vw, 440px);
+  padding: 32px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  animation: rise 0.35s var(--ease-out);
+}
+
+.dialog::backdrop {
+  background: rgb(15 20 17 / 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.dialog h2 {
+  margin: 0 0 8px;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.breadcrumb-nav {
+  margin: 28px 0 0;
+  font-size: 0.85rem;
+}
+
+.breadcrumb-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb-nav li + li::before {
+  content: '/';
+  margin-right: 6px;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb-nav a {
+  color: var(--color-text-muted);
+}
+
+.breadcrumb-nav [aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.display {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-text);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.chip:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .alert {

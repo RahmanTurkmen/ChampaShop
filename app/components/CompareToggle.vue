@@ -5,6 +5,8 @@ const props = defineProps<{
   productId: number
   /** Ajouté pour les lecteurs d'écran : sur le catalogue, 12 boutons « Comparer » seraient ambigus */
   productTitle: string
+  /** Version icône seule (cartes du catalogue) */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -26,18 +28,24 @@ function onClick(): void {
 <template>
   <button
     type="button"
-    :class="['btn', 'compare-toggle', { 'btn--secondary': !selected }]"
+    :class="['btn', 'compare-toggle', { 'btn--secondary': !selected, 'compare-toggle--compact': compact }]"
     :aria-pressed="selected"
     @click="onClick"
   >
-    <span class="compare-toggle__icon" aria-hidden="true">{{ selected ? '✓' : '+' }}</span>
-    {{ selected ? 'Retirer du comparateur' : 'Comparer' }}<span class="sr-only"> « {{ productTitle }} »</span>
+    <span class="compare-toggle__icon" aria-hidden="true">{{ selected ? '✓' : '⇄' }}</span>
+    <span :class="{ 'sr-only': compact }">{{ selected ? 'Retirer du comparateur' : 'Comparer' }}</span>
+    <span class="sr-only"> « {{ productTitle }} »</span>
   </button>
 </template>
 
 <style scoped>
 .compare-toggle {
   min-width: 44px;
+}
+
+.compare-toggle--compact {
+  padding: 0;
+  width: 44px;
 }
 
 .compare-toggle__icon {

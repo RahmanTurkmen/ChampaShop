@@ -148,7 +148,19 @@ async function copyLink(): Promise<void> {
 
 <template>
   <div class="compare-page">
-    <h1>Comparer des produits</h1>
+    <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+      <ol>
+        <li><NuxtLink to="/">Accueil</NuxtLink></li>
+        <li><span aria-current="page">Comparateur</span></li>
+      </ol>
+    </nav>
+
+    <header class="compare-page__head">
+      <h1 class="display">Comparer</h1>
+      <p class="compare-page__intro">
+        Jusqu’à quatre produits côte à côte. Le meilleur de chaque ligne est mis en valeur, les différences se filtrent d’un clic.
+      </p>
+    </header>
 
     <div v-if="selectionDiffers" class="compare-page__banner card" role="region" aria-label="Sélection différente">
       <p v-if="compare.count > 0">
@@ -182,7 +194,8 @@ async function copyLink(): Promise<void> {
     </template>
 
     <div v-else class="compare-page__empty">
-      <p>Aucun produit à comparer.</p>
+      <p class="compare-page__empty-title">Rien à comparer pour l’instant.</p>
+      <p class="muted">Ajoutez des produits depuis le catalogue avec le bouton « Comparer ».</p>
       <p>
         <NuxtLink v-if="compare.count > 0" :to="compareLink(compare.ids)" class="btn">
           Voir ma sélection ({{ compare.count }})
@@ -194,7 +207,38 @@ async function copyLink(): Promise<void> {
 </template>
 
 <style scoped>
+.compare-page__head {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 48px;
+  margin: 24px 0 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--color-text);
+}
+
+.compare-page__intro {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 860px) {
+  .compare-page__head {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compare-page__empty-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.03em;
+}
+
 .compare-page__banner {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -241,6 +285,8 @@ async function copyLink(): Promise<void> {
 }
 
 .compare-page__empty {
-  padding: 32px 0;
+  padding: clamp(40px, 8vw, 96px) 24px;
+  border: 1px dashed var(--color-border-strong);
+  text-align: center;
 }
 </style>

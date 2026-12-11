@@ -34,6 +34,8 @@ export interface ProductsApi {
   getCartProduct: (id: number, signal?: AbortSignal) => Promise<CartProduct>
   getCompareThumbnail: (id: number, signal?: AbortSignal) => Promise<CompareThumbnail>
   getRecentlyViewedProduct: (id: number, signal?: AbortSignal) => Promise<RecentlyViewedProduct>
+  /** Premier produit d'une catégorie (image de couverture d'un rayon) */
+  getCategoryCover: (slug: string, signal?: AbortSignal) => Promise<CompareThumbnail | null>
 }
 
 /**
@@ -111,8 +113,18 @@ export function useProductsApi(): ProductsApi {
     }
   }
 
+  async function getCategoryCover(slug: string, signal?: AbortSignal): Promise<CompareThumbnail | null> {
+    const response = await get<ProductsResponse<CompareThumbnail>>(
+      `/products/category/${encodeURIComponent(slug)}`,
+      { limit: 1, select: COMPARE_THUMBNAIL_FIELDS.join(',') },
+      signal,
+    )
+    return response.products[0] ?? null
+  }
+
   return {
     getCatalogPage,
+    getCategoryCover,
     getCategories: (signal) => get<Category[]>('/products/categories', {}, signal),
     getProduct: (id, signal) => get<Product>(`/products/${id}`, {}, signal),
     getCartProduct: (id, signal) =>

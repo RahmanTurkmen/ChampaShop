@@ -89,8 +89,8 @@ const filterMessage = computed<string>(() => {
 .compare-table__scroll {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -116,7 +116,17 @@ const filterMessage = computed<string>(() => {
 }
 
 .compare-table__table thead th {
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.compare-table__table tbody tr {
+  transition: background-color var(--duration-fast) ease;
+}
+
+.compare-table__table tbody tr:hover td {
+  background: var(--color-accent-soft);
 }
 
 /* Première colonne (libellés) figée pendant le défilement horizontal */
@@ -142,15 +152,20 @@ const filterMessage = computed<string>(() => {
 
 .compare-table__badge {
   display: inline-block;
-  margin-top: 4px;
+  margin: 4px 0 0 6px;
   padding: 2px 8px;
-  border: 1px solid currentcolor;
-  border-radius: 999px;
-  font-size: 0.8rem;
+  background: var(--color-success);
+  color: var(--color-bg);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .compare-table__empty {
-  padding: 32px 0;
+  padding: 48px 24px;
+  border: 1px dashed var(--color-border-strong);
+  text-align: center;
 }
 
 @media (max-width: 640px) {

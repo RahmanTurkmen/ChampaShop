@@ -73,75 +73,96 @@ function onChange(event: Event): void {
 
 <style scoped>
 .line {
-  transition:
-    transform var(--duration) var(--ease-out),
-    box-shadow var(--duration) var(--ease-out);
-}
-
-.line:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--color-accent);
-}
-
-.line {
   display: grid;
-  grid-template-columns: 80px 1fr auto auto auto;
+  grid-template-columns: 96px 1fr auto auto auto;
   align-items: center;
   gap: 20px;
-  padding: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+  animation: rise 0.45s var(--ease-out) both;
 }
 
 .line__image {
-  width: 80px;
-  height: 80px;
+  width: 96px;
+  height: 96px;
+  padding: 8px;
   object-fit: contain;
-  border-radius: var(--radius);
   background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
 }
 
 .line__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
   font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.line__title:hover {
+  text-decoration: underline;
 }
 
 .line__unit {
   margin: 4px 0 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .line__qty {
   display: flex;
   align-items: center;
-  gap: 4px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .line__qty .btn {
-  padding: 0;
   width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   font-size: 1.2rem;
 }
 
 .line__input {
-  width: 64px;
+  width: 56px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-inline: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
   text-align: center;
+  font-weight: 700;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.line__input::-webkit-outer-spin-button,
+.line__input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 .line__total {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
   margin: 0;
-  min-width: 80px;
+  min-width: 90px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
   text-align: right;
 }
 
 @media (max-width: 720px) {
   .line {
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px 16px;
   }
 
   .line__image {
-    width: 64px;
-    height: 64px;
+    width: 72px;
+    height: 72px;
   }
 
   .line__total {
