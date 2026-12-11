@@ -10,13 +10,12 @@ Trois personnes travaillent en parallèle sur les mêmes fichiers (tout ce qui t
 
 ```bash
 git fetch origin
-# a) Conflit avec la base (develop)
-git merge-tree --write-tree HEAD origin/develop        # code retour ≠ 0 ou lignes « CONFLICT » = conflit
-# b) Liste des PR ouvertes avec leur auteur et leurs fichiers
-gh pr list --state open --json number,title,author,headRefName,files \
-  --jq '.[] | "#\(.number) \(.author.login) \(.headRefName): \([.files[].path] | join(", "))"'
-# c) Pour chaque PR qui partage au moins un fichier avec la branche courante :
-git merge-tree --write-tree HEAD origin/<branche-de-la-PR>   # vrai conflit de lignes ou simple fichier commun ?
+# a) Conflit avec la base (develop) : un code retour ≠ 0 ou des lignes « CONFLICT » = conflit
+git merge-tree --write-tree HEAD origin/develop
+# b) PR ouvertes avec auteur, branche et fichiers (à lire dans le JSON ; commande valable aussi sous PowerShell)
+gh pr list --state open --json number,title,author,headRefName,files
+# c) Pour chaque PR qui partage au moins un fichier avec la branche courante : vrai conflit de lignes ou simple fichier commun ?
+git merge-tree --write-tree HEAD origin/<branche-de-la-PR>
 ```
 
 Les branches qui n'ont pas encore de PR (issues en cours) se repèrent avec `git branch -r` : regarder aussi `git diff --name-only origin/develop...origin/<branche>`.
@@ -45,10 +44,11 @@ Puis demander : « Veux-tu que je règle ? »
 ## Workflow Git
 
 - GitFlow : `main` et `develop` protégées, aucun commit direct. Une issue = une branche `feature/<n°>-description` créée depuis `develop` à jour = une PR vers `develop` avec `Closes #<n°>`.
-- PR : 1 approbation, check « Lint, typecheck, tests, build » vert (ne jamais le renommer), branche à jour avec la base. Merge en « Create a merge commit », jamais Squash ni Rebase.
+- PR : 1 approbation, check « Lint, typecheck, tests, build » vert (ne jamais le renommer), branche à jour avec la base. Merge en « Create a merge commit », jamais Squash ni Rebase. **C'est l'auteur de la PR qui merge, après l'approbation et la CI verte** (jamais le relecteur à sa place).
 - Commits : Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`), petits et ciblés. Vérifier `git status` puis `git show --stat` avant de pousser.
 - Ne jamais lancer `prettier --write` ni un reformatage sur des fichiers non écrits par soi (retours de la semaine 2).
 - Un tag publié n'est jamais déplacé. Le tag se pose après le merge et l'approbation.
+- **Aucune mention d'IA ni ligne `Co-Authored-By` dans les commits, les descriptions de PR, les commentaires de review et les notes de release** (l'outil les ajoute par défaut : les retirer avant de valider ou de publier). Seul le journal `docs/ai-usage/<prenom>.md` documente l'usage de l'IA.
 - Ne pas cliquer sur « Request » à côté de Copilot dans les reviewers.
 
 ## Code
