@@ -16,11 +16,14 @@ export default defineConfig({
       provider: 'v8',
       include: ['app/utils/**/*.ts'],
       reporter: ['text', 'html'],
-      // La CI échoue si la couverture du moteur de promotions passe sous 90 %.
+      // La CI échoue si la couverture du moteur de promotions passe sous 90 %
+      // (lignes, branches et fonctions). Les autres fichiers de utils/ apparaissent dans le
+      // rapport (include ci-dessus) mais n'ont pas de seuil bloquant.
       thresholds: {
         'app/utils/promotions.ts': {
           lines: 90,
           branches: 90,
+          functions: 90,
         },
       },
     },
