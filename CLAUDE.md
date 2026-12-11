@@ -4,7 +4,7 @@ Ce fichier est lu par l'assistant IA de chaque membre du groupe (Rahman, Théo, 
 
 ## Avant CHAQUE pull request : vérifier les conflits (obligatoire)
 
-Trois personnes travaillent en parallèle sur les mêmes fichiers (layout, fiche produit, panier, `useProductsApi`, stores). Avant d'ouvrir ou de mettre à jour une PR :
+Trois personnes travaillent en parallèle sur les mêmes fichiers (layout, fiche produit, panier, `useProductsApi`, stores : tout ce qui touche les avis, le panier et le tunnel de commande). Avant d'ouvrir ou de mettre à jour une PR :
 
 1. `git fetch origin`
 2. **Conflit avec la base** : `git merge --no-commit --no-ff origin/develop`, puis `git merge --abort`. S'il y a des conflits, **le dire à l'utilisateur** (fichiers concernés) puis les régler : `git merge origin/develop` dans la branche, résolution en gardant la logique des deux côtés, puis relancer `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run build`.
@@ -36,4 +36,4 @@ Chaque membre complète `docs/ai-usage/<prenom>.md` (date, outil, demande, gard�
 
 ## Semaine 3 (milestone « Semaine 3 »)
 
-Issues #42 à #56, release `v1.0.0` (le sujet impose ce numéro). La PR de refonte de l'interface (#59, issue #57) touche le layout, l'accueil, le catalogue, la fiche produit, le panier, le comparateur, la connexion et le compte : vérifier qu'elle est mergée (ou savoir où elle en est) avant de modifier ces fichiers.
+Issues #42 à #56. La release s'appelle `v1.0.0` (le sujet impose ce numéro : branche `release/v1.0.0`, tag `v1.0.0`).
