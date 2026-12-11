@@ -146,14 +146,24 @@ useSeoMeta({
 
 <style scoped>
 .breadcrumb {
-  margin: 16px 0;
+  margin: 24px 0;
+  font-size: 0.9rem;
   text-transform: capitalize;
+}
+
+.breadcrumb a {
+  color: var(--color-text-muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-primary);
 }
 
 .product {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 32px;
+  gap: clamp(24px, 5vw, 64px);
+  animation: rise 0.6s var(--ease-out) both;
 }
 
 .product__brand {
@@ -164,16 +174,18 @@ useSeoMeta({
 }
 
 .product__title {
-  margin: 4px 0 8px;
+  margin: 4px 0 12px;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
 }
 
 .product__price {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 1.8rem;
-  font-weight: 800;
-  margin: 16px 0 8px;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 20px 0 12px;
 }
 
 .product__badge {
@@ -185,7 +197,19 @@ useSeoMeta({
 }
 
 .product__stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
   font-weight: 600;
+}
+
+.product__stock::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .product__stock--ok {
@@ -212,18 +236,24 @@ useSeoMeta({
 
 .product__details {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  margin: 24px 0 0;
+  border-top: 1px solid var(--color-text);
 }
 
 .product__details div {
   display: grid;
   grid-template-columns: 110px 1fr;
-  gap: 8px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .product__details dt {
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .product__details dd {
@@ -238,7 +268,15 @@ useSeoMeta({
   padding: 0;
 }
 
+.reviews {
+  margin-top: 64px;
+}
+
 .review {
-  padding: 16px;
+  padding: 20px;
+}
+
+.review p {
+  margin: 8px 0 0;
 }
 </style>

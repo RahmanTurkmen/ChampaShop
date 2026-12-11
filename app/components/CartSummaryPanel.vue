@@ -69,9 +69,9 @@ function removeCode(): void {
 
 <style scoped>
 .summary {
-  padding: 20px;
+  padding: 24px;
   position: sticky;
-  top: 16px;
+  top: 92px;
 }
 
 .summary h2 {
@@ -101,10 +101,11 @@ function removeCode(): void {
 }
 
 .summary__total {
-  border-top: 1px solid var(--color-border);
-  padding-top: 8px;
-  font-size: 1.2rem;
-  font-weight: 800;
+  border-top: 1px solid var(--color-text);
+  padding-top: 12px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .summary__code {

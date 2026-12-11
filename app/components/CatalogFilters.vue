@@ -166,8 +166,8 @@ function onSelectChange(): void {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 16px;
-  padding: 16px;
-  margin-bottom: 24px;
+  padding: 20px;
+  margin-bottom: 28px;
   align-items: end;
 }
 
@@ -186,7 +186,7 @@ function onSelectChange(): void {
 
 .filters__price legend {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   margin-bottom: 4px;
 }
 

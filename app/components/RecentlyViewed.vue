@@ -73,7 +73,7 @@ async function handleClear(): Promise<void> {
 
 <style scoped>
 .recently-viewed {
-  margin-top: 40px;
+  margin-top: 72px;
 }
 
 .recently-viewed__header {
@@ -102,6 +102,15 @@ async function handleClear(): Promise<void> {
   padding: 12px;
   color: inherit;
   text-decoration: none;
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.recently-viewed__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  color: inherit;
 }
 
 .recently-viewed__image {
@@ -120,6 +129,7 @@ async function handleClear(): Promise<void> {
 
 .recently-viewed__price {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 700;
 }
 </style>

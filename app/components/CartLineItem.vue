@@ -111,6 +111,8 @@ function onChange(event: Event): void {
 }
 
 .line__total {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
   font-weight: 700;
   margin: 0;
   min-width: 80px;

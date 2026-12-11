@@ -59,11 +59,20 @@ const pages = computed<(number | null)[]>(() => visiblePages(props.page, props.p
   min-width: 44px;
   min-height: 44px;
   padding: 0 10px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   border: 1px solid var(--color-border);
   text-decoration: none;
   color: var(--color-text);
   background: var(--color-surface);
+  transition:
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+a.pagination__link:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  transform: translateY(-2px);
 }
 
 .pagination__gap {

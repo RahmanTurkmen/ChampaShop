@@ -7,13 +7,14 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'fr' },
       titleTemplate: '%s · ChampaShop',
       title: 'Boutique en ligne',
       meta: [
         { name: 'description', content: 'ChampaShop : la boutique en ligne rapide et accessible.' },
-        { name: 'theme-color', content: '#0f766e' },
+        { name: 'theme-color', content: '#17493a' },
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
     },

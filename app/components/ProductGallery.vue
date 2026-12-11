@@ -38,12 +38,21 @@ const selectedImage = computed<string>(() => props.images[selectedIndex.value] ?
   justify-content: center;
   overflow: hidden;
   background: var(--color-surface-muted);
+  border-radius: var(--radius-lg);
 }
 
 .gallery__main img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  animation: gallery-in 0.45s var(--ease-out);
+}
+
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 .gallery__thumbs {
@@ -63,10 +72,19 @@ const selectedImage = computed<string>(() => props.images[selectedIndex.value] ?
   border-radius: var(--radius);
   background: var(--color-surface);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.gallery__thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-border-strong);
 }
 
 .gallery__thumb[aria-pressed='true'] {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .gallery__thumb img {

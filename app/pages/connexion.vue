@@ -94,7 +94,8 @@ useSeoMeta({
 .login__form {
   display: grid;
   gap: 16px;
-  padding: 24px;
+  padding: 32px;
+  animation: rise 0.6s var(--ease-out) both;
 }
 
 .login__demo {

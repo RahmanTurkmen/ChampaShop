@@ -106,7 +106,7 @@ const resultLabel = computed<string>(() => {
     </div>
 
     <template v-else-if="catalog">
-      <ul class="catalog__grid">
+      <ul class="catalog__grid stagger">
         <li v-for="product in catalog.products" :key="product.id">
           <ProductCard :product="product" />
         </li>
@@ -120,8 +120,8 @@ const resultLabel = computed<string>(() => {
 <style scoped>
 .catalog__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
   list-style: none;
   padding: 0;
   margin: 0;

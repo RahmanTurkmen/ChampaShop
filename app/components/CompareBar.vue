@@ -129,8 +129,15 @@ async function removeItem(id: number): Promise<void> {
 .compare-bar {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
-  box-shadow: 0 -4px 12px rgb(15 23 42 / 0.12);
-  padding: 8px 0;
+  box-shadow: 0 -12px 32px -12px rgb(60 45 15 / 0.28);
+  padding: 10px 0;
+  animation: dock-in 0.4s var(--ease-out);
+}
+
+@keyframes dock-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 .compare-bar__inner {
@@ -156,7 +163,7 @@ async function removeItem(id: number): Promise<void> {
   gap: 8px;
   padding: 2px 2px 2px 4px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--color-surface-muted);
 }
 
@@ -164,7 +171,7 @@ async function removeItem(id: number): Promise<void> {
   width: 48px;
   height: 48px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 50%;
   background: var(--color-surface);
 }
 

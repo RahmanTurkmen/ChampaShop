@@ -8,15 +8,20 @@
 
 <style scoped>
 .skeleton {
-  padding-bottom: 12px;
+  padding-bottom: 16px;
   overflow: hidden;
 }
 
 .skeleton__image,
 .skeleton__line {
-  background: linear-gradient(90deg, var(--color-surface-muted) 25%, var(--color-border) 50%, var(--color-surface-muted) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-muted) 30%,
+    var(--color-accent-soft) 50%,
+    var(--color-surface-muted) 70%
+  );
+  background-size: 250% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
 }
 
 .skeleton__image {
@@ -25,8 +30,8 @@
 
 .skeleton__line {
   height: 14px;
-  margin: 12px 12px 0;
-  border-radius: 4px;
+  margin: 14px 16px 0;
+  border-radius: 999px;
 }
 
 .skeleton__line--short {
@@ -35,17 +40,11 @@
 
 @keyframes shimmer {
   from {
-    background-position: 200% 0;
+    background-position: 100% 0;
   }
-  to {
-    background-position: -200% 0;
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton__image,
-  .skeleton__line {
-    animation: none;
+  to {
+    background-position: -100% 0;
   }
 }
 </style>

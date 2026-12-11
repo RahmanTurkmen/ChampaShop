@@ -31,9 +31,21 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
 
 <style scoped>
 .product {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    border-color var(--duration) ease;
+}
+
+.product:hover,
+.product:focus-within {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--color-border-strong);
 }
 
 .product__link {
@@ -42,13 +54,10 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
   flex: 1;
 }
 
-.product__link:hover .product__title {
-  text-decoration: underline;
-}
-
 .product__image {
   position: relative;
   aspect-ratio: 1;
+  overflow: hidden;
   background: var(--color-surface-muted);
 }
 
@@ -56,23 +65,37 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.product:hover .product__image img {
+  transform: scale(1.07);
 }
 
 .product__badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 2px 8px;
+  top: 12px;
+  left: 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--color-badge);
   color: #fff;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
 }
 
 .product__title {
-  margin: 12px 12px 4px;
+  margin: 14px 16px 6px;
+  font-family: var(--font-body);
   font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.product__link:hover .product__title {
+  color: var(--color-primary);
 }
 
 .product__meta {
@@ -80,21 +103,29 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 0 12px 12px;
+  padding: 0 16px 14px;
 }
 
 .product__price {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
 }
 
 .product__actions {
   display: flex;
-  padding: 0 12px 12px;
+  padding: 0 16px 16px;
 }
 
 .product__actions .btn {
   flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product:hover,
+  .product:focus-within {
+    transform: none;
+  }
 }
 </style>
