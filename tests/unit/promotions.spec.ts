@@ -18,7 +18,7 @@ function discountOf(summary: ReturnType<typeof computeCart>, id: 'BEAUTY_3' | 'T
 }
 
 describe('computeCart : scénarios d’acceptation du sujet', () => {
-  it('1. 3 × beauty à 9,99 sans code', () => {
+  it('scénario 1 : 3 × beauty à 9,99 sans code', () => {
     const summary = computeCart([line('beauty', 9.99, 3)])
     expect(summary.grossCents).toBe(2997)
     expect(discountOf(summary, 'BEAUTY_3')).toBe(300)
@@ -27,7 +27,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.totalCents).toBe(3187)
   })
 
-  it('2. 3 × beauty à 19,99 avec TROYES10 : code réduit par le plafond de 25 %', () => {
+  it('scénario 2 : 3 × beauty à 19,99 avec TROYES10 : code réduit par le plafond de 25 %', () => {
     const summary = computeCart([line('beauty', 19.99, 3)], 'TROYES10')
     expect(summary.grossCents).toBe(5997)
     expect(discountOf(summary, 'BEAUTY_3')).toBe(600)
@@ -38,7 +38,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.messages[0]).toContain('25 %')
   })
 
-  it('3. 1 × beauty à 39,00 + 1 × groceries à 15,00 avec TROYES10', () => {
+  it('scénario 3 : 1 × beauty à 39,00 + 1 × groceries à 15,00 avec TROYES10', () => {
     const summary = computeCart(
       [line('beauty', 39, 1, 1), line('groceries', 15, 1, 2)],
       'TROYES10',
@@ -50,7 +50,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.totalCents).toBe(4890)
   })
 
-  it('4. 1 × furniture à 89,99 avec TROYES10 : pas de livraison offerte', () => {
+  it('scénario 4 : 1 × furniture à 89,99 avec TROYES10 : pas de livraison offerte', () => {
     const summary = computeCart([line('furniture', 89.99, 1)], 'TROYES10')
     expect(summary.grossCents).toBe(8999)
     expect(discountOf(summary, 'TROYES10')).toBe(1000)
@@ -58,7 +58,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.totalCents).toBe(8489)
   })
 
-  it('5. 2 × laptops à 45,00 avec TROYES10 : livraison offerte à 80,00 € pile', () => {
+  it('scénario 5 : 2 × laptops à 45,00 avec TROYES10 : livraison offerte à 80,00 € pile', () => {
     const summary = computeCart([line('laptops', 45, 2)], 'TROYES10')
     expect(summary.grossCents).toBe(9000)
     expect(discountOf(summary, 'TROYES10')).toBe(1000)
@@ -66,7 +66,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.totalCents).toBe(8000)
   })
 
-  it('6. 4 × beauty à 12,50 avec TROYES10 : code refusé (45,00 € après remise)', () => {
+  it('scénario 6 : 4 × beauty à 12,50 avec TROYES10 : code refusé (45,00 € après remise)', () => {
     const summary = computeCart([line('beauty', 12.5, 4)], 'TROYES10')
     expect(summary.grossCents).toBe(5000)
     expect(discountOf(summary, 'BEAUTY_3')).toBe(500)
@@ -77,7 +77,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.messages[0]).toContain('TROYES10')
   })
 
-  it('7. 2 × groceries à 30,00 avec " troyes10 " : casse et espaces ignorés', () => {
+  it('scénario 7 : 2 × groceries à 30,00 avec " troyes10 " : casse et espaces ignorés', () => {
     const summary = computeCart([line('groceries', 30, 2)], ' troyes10 ')
     expect(summary.grossCents).toBe(6000)
     expect(discountOf(summary, 'TROYES10')).toBe(1000)
@@ -86,7 +86,7 @@ describe('computeCart : scénarios d’acceptation du sujet', () => {
     expect(summary.messages).toEqual([])
   })
 
-  it('8. 1 × groceries à 79,99 sans code', () => {
+  it('scénario 8 : 1 × groceries à 79,99 sans code', () => {
     const summary = computeCart([line('groceries', 79.99, 1)])
     expect(summary.grossCents).toBe(7999)
     expect(summary.discounts).toEqual([])
