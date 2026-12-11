@@ -2,15 +2,45 @@
 
 Ce fichier est lu par l'assistant IA de chaque membre du groupe (Rahman, Théo, Adam). Il résume les règles du projet. En cas de doute, suivre le sujet et demander à l'utilisateur.
 
-## Avant CHAQUE pull request : vérifier les conflits (obligatoire)
+## Avant CHAQUE pull request : détecter les conflits (obligatoire)
 
-Trois personnes travaillent en parallèle sur les mêmes fichiers (layout, fiche produit, panier, `useProductsApi`, stores : tout ce qui touche les avis, le panier et le tunnel de commande). Avant d'ouvrir ou de mettre à jour une PR :
+Trois personnes travaillent en parallèle sur les mêmes fichiers (tout ce qui touche les avis, le panier, le tunnel de commande, `useProductsApi`, les stores, le layout). **Quand l'utilisateur a fini une tâche et avant d'ouvrir ou de mettre à jour une PR, l'assistant fait ce contrôle sans qu'on le lui demande, puis rend un rapport.** Il ne corrige rien tant que l'utilisateur ne le demande pas.
 
-1. `git fetch origin`
-2. **Conflit avec la base** : `git merge --no-commit --no-ff origin/develop`, puis `git merge --abort`. S'il y a des conflits, **le dire à l'utilisateur** (fichiers concernés) puis les régler : `git merge origin/develop` dans la branche, résolution en gardant la logique des deux côtés, puis relancer `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run build`.
-3. **Conflit avec les autres PR ouvertes** : `gh pr list --state open`, puis pour chacune `gh pr diff <n°> --name-only`. Si une autre PR modifie les mêmes fichiers, **prévenir l'utilisateur** (numéro de la PR, fichiers, risque) avant de continuer, et proposer l'ordre de merge le plus sûr.
-4. Ne jamais résoudre un conflit en supprimant le code de quelqu'un d'autre sans le signaler.
-5. Mentionner dans la description de la PR les fichiers partagés modifiés (ex. : « touche `useProductsApi.ts` »).
+### 1. Détecter (lecture seule, rien n'est modifié)
+
+```bash
+git fetch origin
+# a) Conflit avec la base (develop)
+git merge-tree --write-tree HEAD origin/develop        # code retour ≠ 0 ou lignes « CONFLICT » = conflit
+# b) Liste des PR ouvertes avec leur auteur et leurs fichiers
+gh pr list --state open --json number,title,author,headRefName,files \
+  --jq '.[] | "#\(.number) \(.author.login) \(.headRefName): \([.files[].path] | join(", "))"'
+# c) Pour chaque PR qui partage au moins un fichier avec la branche courante :
+git merge-tree --write-tree HEAD origin/<branche-de-la-PR>   # vrai conflit de lignes ou simple fichier commun ?
+```
+
+Les branches qui n'ont pas encore de PR (issues en cours) se repèrent avec `git branch -r` : regarder aussi `git diff --name-only origin/develop...origin/<branche>`.
+
+### 2. Rapporter à l'utilisateur (toujours, même s'il n'y a rien)
+
+Un court rapport en français :
+
+- **Aucun conflit** : le dire en une phrase (« Aucun conflit avec `develop` ni avec les PR ouvertes »).
+- **Conflit** : pour chacun, donner
+  1. **avec quoi** : `develop`, ou la PR `#n°` de **qui** (login GitHub, ex. `adamchmiti`), et sa branche ;
+  2. **où** : fichiers, et si possible les lignes ou fonctions en jeu ;
+  3. **de quel type** : conflit réel de lignes (Git ne peut pas fusionner), ou chevauchement sans conflit Git mais risque fonctionnel (même fonction modifiée, type ou signature changé, même composant) ;
+  4. **comment le régler** : la proposition de résolution (garder quoi de chaque côté) et **l'ordre de merge conseillé** (laquelle des deux PR passe en premier) ;
+  5. s'il faut **prévenir la personne** concernée (message prêt à envoyer).
+
+Puis demander : « Veux-tu que je règle ? »
+
+### 3. Régler (seulement sur demande de l'utilisateur)
+
+- Sur **sa propre branche** uniquement : `git merge origin/develop` (ou `git merge origin/<autre-branche>` si l'autre PR doit passer avant), résoudre en **gardant la logique des deux côtés**, jamais en supprimant le code d'un collègue sans le signaler.
+- **Ne jamais pousser sur la branche d'un collègue** ni modifier sa PR : lui expliquer ce qu'il doit changer.
+- Après résolution : `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run build`, puis pousser et relancer le contrôle ci-dessus.
+- Mentionner dans la description de la PR les fichiers partagés modifiés (ex. : « touche `useProductsApi.ts` »).
 
 ## Workflow Git
 
