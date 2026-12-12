@@ -221,7 +221,13 @@ describe('mergeCarts', () => {
 })
 
 describe('describeMerge', () => {
-  it('cas du sujet : A augmenté et C ajouté → 2 articles', () => {
+  const summaryOf = (
+    guest: CookieCartLine[],
+    account: CookieCartLine[],
+    stock: Record<number, number> = bigStock,
+  ) => describeMerge(guest, account, mergeCarts(guest, account, stock))
+
+  it('cas du sujet : A passe de 2 à 3 et C est ajouté → 2 articles', () => {
     const guest = [
       { id: A, qty: 2 },
       { id: B, qty: 1 },
@@ -230,38 +236,76 @@ describe('describeMerge', () => {
       { id: A, qty: 3 },
       { id: C, qty: 1 },
     ]
-    expect(describeMerge(guest, account, mergeCarts(guest, account, bigStock))).toEqual({
-      count: 2,
+    expect(summaryOf(guest, account)).toEqual({
+      added: 2,
+      adjusted: 0,
       message: '2 articles de votre compte ont été ajoutés à votre panier.',
     })
   })
 
+  it('compte les articles et non les produits (visiteur A×1, compte A×5 → 4 articles)', () => {
+    expect(summaryOf([{ id: A, qty: 1 }], [{ id: A, qty: 5 }])).toEqual({
+      added: 4,
+      adjusted: 0,
+      message: '4 articles de votre compte ont été ajoutés à votre panier.',
+    })
+  })
+
   it('singulier', () => {
-    const guest = [{ id: A, qty: 1 }]
-    const account = [{ id: C, qty: 1 }]
-    expect(describeMerge(guest, account, mergeCarts(guest, account, bigStock))).toEqual({
-      count: 1,
+    expect(summaryOf([{ id: A, qty: 1 }], [{ id: C, qty: 1 }])).toEqual({
+      added: 1,
+      adjusted: 0,
       message: '1 article de votre compte a été ajouté à votre panier.',
     })
   })
 
-  it('rien à annoncer : compte vide, ou quantités du compte déjà couvertes par le visiteur', () => {
-    const guest = [{ id: A, qty: 3 }]
-    const none = { count: 0, message: null }
-    expect(describeMerge(guest, [], mergeCarts(guest, [], bigStock))).toEqual(none)
-    const account = [{ id: A, qty: 2 }]
-    expect(describeMerge(guest, account, mergeCarts(guest, account, bigStock))).toEqual(none)
+  it('rien à annoncer : compte vide, ou quantités du compte déjà couvertes', () => {
+    const none = { added: 0, adjusted: 0, message: null }
+    expect(summaryOf([{ id: A, qty: 3 }], [])).toEqual(none)
+    expect(summaryOf([{ id: A, qty: 3 }], [{ id: A, qty: 2 }])).toEqual(none)
   })
 
-  it('ne compte pas un article du compte écarté (rupture) ou ramené sous la quantité du visiteur', () => {
+  it('annonce une baisse sur une ligne du visiteur (visiteur A×5, stock 4)', () => {
+    expect(summaryOf([{ id: A, qty: 5 }], [], { [A]: 4 })).toEqual({
+      added: 0,
+      adjusted: 1,
+      message: '1 produit a été réduit ou retiré pour respecter le stock ou la limite du panier.',
+    })
+  })
+
+  it('n’ajoute rien pour un article du compte écarté ou ramené à la quantité du visiteur', () => {
     const guest = [{ id: A, qty: 3 }]
-    const account: CookieCartLine[] = [
+    const account = [
       { id: A, qty: 5 },
       { id: C, qty: 1 },
     ]
-    // A plafonné à 3 (= quantité du visiteur), C en rupture : rien n’a été ajouté
-    const merged = mergeCarts(guest, account, { [A]: 3, [C]: 0 })
-    expect(merged).toEqual([{ id: A, qty: 3 }])
-    expect(describeMerge(guest, account, merged)).toEqual({ count: 0, message: null })
+    // A plafonné à 3 (= quantité du visiteur), C en rupture : rien d’ajouté, deux produits ajustés
+    expect(summaryOf(guest, account, { [A]: 3, [C]: 0 })).toEqual({
+      added: 0,
+      adjusted: 2,
+      message:
+        '2 produits ont été réduits ou retirés pour respecter le stock ou la limite du panier.',
+    })
+  })
+
+  it('combine ajout et baisse dans un seul message', () => {
+    const account = [
+      { id: A, qty: 2 },
+      { id: C, qty: 1 },
+    ]
+    expect(summaryOf([{ id: A, qty: 1 }], account, { [A]: 10, [C]: 0 })).toEqual({
+      added: 1,
+      adjusted: 1,
+      message:
+        '1 article de votre compte a été ajouté à votre panier. ' +
+        '1 produit a été réduit ou retiré pour respecter le stock ou la limite du panier.',
+    })
+  })
+
+  it(`annonce les lignes coupées au-delà de ${MAX_CART_LINES} produits`, () => {
+    const guest = Array.from({ length: 30 }, (_, index) => ({ id: index + 1, qty: 1 }))
+    const account = Array.from({ length: 30 }, (_, index) => ({ id: index + 101, qty: 1 }))
+    const stock = Object.fromEntries([...guest, ...account].map((line) => [line.id, 5]))
+    expect(summaryOf(guest, account, stock)).toMatchObject({ added: 20, adjusted: 10 })
   })
 })
