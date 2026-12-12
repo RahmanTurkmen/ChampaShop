@@ -3,7 +3,8 @@
  * moyenne et date en français. Aucun import de Vue ni de Nuxt : tout est testable avec Vitest,
  * et réutilisé par la section des avis (F8b) et l'histogramme (F8c).
  */
-import type { Review } from '~/types/dummyjson'
+import type { Product, PublicProduct, PublicReview, Review } from '~/types/dummyjson'
+import { firstString } from './catalog'
 
 export type ReviewSort = 'date_desc' | 'date_asc' | 'note_desc' | 'note_asc'
 export type Rating = 1 | 2 | 3 | 4 | 5
@@ -30,20 +31,20 @@ export function isRating(value: unknown): value is Rating {
 }
 
 /** Horodatage d'un avis ; une date illisible compte comme la plus ancienne, sans planter */
-function timestamp(review: Review): number {
+function timestamp(review: PublicReview): number {
   const time = Date.parse(review.date)
   return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time
 }
 
 /** Plus récent d'abord ; deux dates égales (ou deux dates illisibles) ne sont pas départagées */
-function byDateDesc(a: Review, b: Review): number {
+function byDateDesc(a: PublicReview, b: PublicReview): number {
   const ta = timestamp(a)
   const tb = timestamp(b)
   if (ta === tb) return 0
   return ta > tb ? -1 : 1
 }
 
-const COMPARATORS: Record<ReviewSort, (a: Review, b: Review) => number> = {
+const COMPARATORS: Record<ReviewSort, (a: PublicReview, b: PublicReview) => number> = {
   date_desc: byDateDesc,
   date_asc: (a, b) => byDateDesc(b, a),
   // À note égale, le plus récent passe en premier, y compris pour le tri par note croissante
@@ -57,10 +58,10 @@ const COMPARATORS: Record<ReviewSort, (a: Review, b: Review) => number> = {
  * Le tri est stable : deux avis à égalité gardent leur ordre d'origine.
  * Un tri inconnu (valeur venue de l'URL) retombe sur `date_desc`, le tri par défaut.
  */
-export function sortReviews(
-  reviews: readonly Review[],
+export function sortReviews<T extends PublicReview>(
+  reviews: readonly T[],
   sort: ReviewSort = DEFAULT_REVIEW_SORT,
-): Review[] {
+): T[] {
   const comparator = COMPARATORS[isReviewSort(sort) ? sort : DEFAULT_REVIEW_SORT]
   return [...reviews].sort(comparator)
 }
@@ -70,7 +71,10 @@ export function sortReviews(
  * Les notes invalides (hors 1 à 5, non entières) sont ignorées. Sans aucune note valide,
  * il n'y a pas de filtre : tous les avis sont renvoyés. Renvoie toujours un nouveau tableau.
  */
-export function filterReviews(reviews: readonly Review[], ratings: readonly number[]): Review[] {
+export function filterReviews<T extends PublicReview>(
+  reviews: readonly T[],
+  ratings: readonly number[],
+): T[] {
   const wanted = new Set<number>(ratings.filter(isRating))
   if (wanted.size === 0) return [...reviews]
   return reviews.filter((review) => wanted.has(review.rating))
@@ -91,7 +95,7 @@ export function filterReviews(reviews: readonly Review[], ratings: readonly numb
  * Les calculs restent en nombres entiers (reste de `count × 100` divisé par le total), sans
  * erreur d'arrondi des nombres à virgule. Liste vide : tout à 0 %, jamais de `NaN`.
  */
-export function computeRatingDistribution(reviews: readonly Review[]): RatingDistribution {
+export function computeRatingDistribution(reviews: readonly PublicReview[]): RatingDistribution {
   const counts: Record<Rating, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
   for (const review of reviews) {
     if (isRating(review.rating)) counts[review.rating] += 1
@@ -121,7 +125,7 @@ export function computeRatingDistribution(reviews: readonly Review[]): RatingDis
 }
 
 /** Moyenne des notes valides, arrondie à 1 décimale ; 0 s'il n'y a aucun avis */
-export function averageRating(reviews: readonly Review[]): number {
+export function averageRating(reviews: readonly PublicReview[]): number {
   const ratings = reviews.map((review) => review.rating).filter(isRating)
   if (ratings.length === 0) return 0
   const sum = ratings.reduce((total, rating) => total + rating, 0)
@@ -139,4 +143,110 @@ const REVIEW_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long',
 export function formatReviewDate(iso: string): string {
   const time = Date.parse(iso)
   return Number.isNaN(time) ? '' : REVIEW_DATE_FORMAT.format(time)
+}
+
+/** Libellés des tris, dans l'ordre de la liste déroulante */
+export const REVIEW_SORT_LABELS: Record<ReviewSort, string> = {
+  date_desc: 'Plus récents',
+  date_asc: 'Plus anciens',
+  note_desc: 'Meilleure note',
+  note_asc: 'Moins bonne note',
+}
+
+/** État des avis, toujours dérivé de l'URL : `?avis_tri=note_desc&avis_notes=4,5` */
+export interface ReviewQuery {
+  sort: ReviewSort
+  /** Notes cochées, sans doublon, de la plus basse à la plus haute ; vide = pas de filtre */
+  ratings: Rating[]
+}
+
+export const DEFAULT_REVIEW_QUERY: ReviewQuery = { sort: DEFAULT_REVIEW_SORT, ratings: [] }
+
+/** Paramètres d'URL, préfixés `avis_` pour ne pas entrer en collision avec un autre filtre */
+export const REVIEW_QUERY_KEYS = { sort: 'avis_tri', ratings: 'avis_notes' } as const
+
+/** Notes valides uniquement, sans doublon, triées de 1 à 5 (même filtre = même URL) */
+export function normalizeRatings(ratings: readonly number[]): Rating[] {
+  return RATINGS.filter((rating) => ratings.includes(rating))
+}
+
+/** Coche ou décoche une note dans le filtre (renvoie un nouveau tableau normalisé) */
+export function toggleRating(ratings: readonly number[], rating: Rating): Rating[] {
+  const selected = normalizeRatings(ratings)
+  return selected.includes(rating)
+    ? selected.filter((item) => item !== rating)
+    : normalizeRatings([...selected, rating])
+}
+
+/**
+ * `avis_notes` peut arriver sous la forme `4,5` (lien partagé) ou répété
+ * (`avis_notes=4&avis_notes=5`, envoi d'un formulaire). Seuls les chiffres 1 à 5 sont gardés :
+ * `0`, `6`, `4.5`, `abc` ou une valeur vide sont ignorés.
+ */
+function parseRatings(value: unknown): Rating[] {
+  const parts = (Array.isArray(value) ? value : [value])
+    .filter((part): part is string => typeof part === 'string')
+    .flatMap((part) => part.split(','))
+    .map((part) => part.trim())
+    .filter((part) => /^[1-5]$/.test(part))
+  return normalizeRatings(parts.map(Number))
+}
+
+/**
+ * `route.query` → `ReviewQuery`. Même principe que `parseCatalogQuery` : une valeur invalide
+ * (lien modifié à la main) est remplacée par la valeur par défaut, jamais d'erreur.
+ */
+export function parseReviewQuery(query: Record<string, unknown>): ReviewQuery {
+  const sort = firstString(query[REVIEW_QUERY_KEYS.sort])
+  return {
+    sort: isReviewSort(sort) ? sort : DEFAULT_REVIEW_SORT,
+    ratings: parseRatings(query[REVIEW_QUERY_KEYS.ratings]),
+  }
+}
+
+/** `ReviewQuery` → paramètres d'URL. Les valeurs par défaut sont omises (URL courtes). */
+export function toReviewQuery(state: ReviewQuery): Record<string, string> {
+  const query: Record<string, string> = {}
+  if (isReviewSort(state.sort) && state.sort !== DEFAULT_REVIEW_SORT) {
+    query[REVIEW_QUERY_KEYS.sort] = state.sort
+  }
+  const ratings = normalizeRatings(state.ratings)
+  if (ratings.length > 0) query[REVIEW_QUERY_KEYS.ratings] = ratings.join(',')
+  return query
+}
+
+/**
+ * Remplace les paramètres `avis_*` de l'URL courante en gardant tous les autres tels quels.
+ * Renvoie un nouvel objet : `route.query` n'est jamais modifié.
+ */
+export function mergeReviewQuery<T>(
+  current: Readonly<Record<string, T>>,
+  state: ReviewQuery,
+): Record<string, T | string> {
+  const next: Record<string, T | string> = {}
+  const reviewKeys: readonly string[] = Object.values(REVIEW_QUERY_KEYS)
+  for (const [key, value] of Object.entries(current)) {
+    if (!reviewKeys.includes(key)) next[key] = value
+  }
+  return { ...next, ...toReviewQuery(state) }
+}
+
+/**
+ * Copie d'un avis SANS l'adresse e-mail de son auteur (RGPD). Les champs gardés sont listés
+ * un par un plutôt que de retirer `reviewerEmail` : si l'API ajoutait un jour un autre champ
+ * personnel (téléphone…), il ne serait pas non plus envoyé au navigateur.
+ */
+export function toPublicReview(review: Review): PublicReview {
+  return {
+    rating: review.rating,
+    comment: review.comment,
+    date: review.date,
+    reviewerName: review.reviewerName,
+  }
+}
+
+/** Produit dont les avis ne contiennent plus d'e-mail ; un champ `reviews` absent devient `[]` */
+export function toPublicProduct(product: Product): PublicProduct {
+  const reviews: readonly Review[] = Array.isArray(product.reviews) ? product.reviews : []
+  return { ...product, reviews: reviews.map(toPublicReview) }
 }
