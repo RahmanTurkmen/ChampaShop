@@ -135,7 +135,10 @@ function usableStock(stockById: Record<number, number>, id: number): number {
  *   pour que le panier fusionné soit toujours valide, quel que soit l'appelant, et testable.
  * - Ligne ignorée si l'identifiant est invalide, si la quantité n'est pas un entier > 0, ou si
  *   le stock est inconnu (absent de `stockById`) ou nul : mieux vaut écarter une ligne que
- *   laisser passer un panier qu'on ne peut pas vérifier.
+ *   laisser passer un panier qu'on ne peut pas vérifier. Cela vaut aussi pour les lignes du
+ *   visiteur : si le stock de certains produits n'a pas pu être récupéré, l'appelant ne doit
+ *   pas fusionner et garde le panier du visiteur tel quel (F9b), sinon le visiteur perdrait
+ *   ces articles en se connectant.
  * - Ordre stable : produits du visiteur dans leur ordre, puis ceux du compte. Au plus
  *   `MAX_CART_LINES` lignes (taille du cookie), celles du visiteur passant en premier.
  * - Fonction pure : les tableaux et lignes reçus ne sont jamais modifiés.
@@ -160,16 +163,25 @@ export function mergeCarts(
 }
 
 export interface MergeSummary {
-  /** Nombre de produits du compte ajoutés au panier du visiteur, ou dont la quantité a augmenté */
-  count: number
+  /** Nombre d'articles (unités) venus du compte : quantité finale moins celle du visiteur */
+  added: number
+  /**
+   * Nombre de produits dont la quantité finale est inférieure à celle demandée (plus grande des
+   * deux) : réduits au stock, retirés (rupture, stock inconnu) ou coupés par `MAX_CART_LINES`
+   */
+  adjusted: number
   /** Message à annoncer (région aria-live), ou null s'il n'y a rien à dire */
   message: string | null
 }
 
 /**
- * Résume une fusion pour le message annoncé (F9a) : on compte les produits venant du compte
- * dont la quantité finale dépasse celle que le visiteur avait déjà. Un produit du compte écarté
- * (rupture) ou ramené par le stock à la quantité du visiteur n'est pas compté.
+ * Résume une fusion pour le message annoncé (F9a).
+ *
+ * - `added` compte les articles, pas les produits : visiteur A×1 et compte A×5 donnent A×5,
+ *   soit 4 articles ajoutés. Un article du compte écarté ou ramené par le stock à la quantité
+ *   du visiteur n'est pas compté.
+ * - `adjusted` signale aussi les baisses (y compris sur les lignes du visiteur) : sans lui, un
+ *   utilisateur de lecteur d'écran ne saurait pas que son panier a été réduit.
  */
 export function describeMerge(
   guest: CookieCartLine[],
@@ -177,15 +189,30 @@ export function describeMerge(
   merged: CookieCartLine[],
 ): MergeSummary {
   const guestQuantities = maxQuantityById(guest)
-  const accountIds = new Set(maxQuantityById(account).keys())
-  const count = merged.filter(
-    (line) => accountIds.has(line.id) && line.qty > (guestQuantities.get(line.id) ?? 0),
-  ).length
+  const accountQuantities = maxQuantityById(account)
+  const mergedQuantities = new Map(merged.map((line) => [line.id, line.qty]))
 
-  if (count === 0) return { count, message: null }
-  const message =
-    count === 1
-      ? '1 article de votre compte a été ajouté à votre panier.'
-      : `${count} articles de votre compte ont été ajoutés à votre panier.`
-  return { count, message }
+  let added = 0
+  for (const [id, qty] of mergedQuantities) {
+    if (accountQuantities.has(id)) added += Math.max(0, qty - (guestQuantities.get(id) ?? 0))
+  }
+
+  let adjusted = 0
+  for (const id of new Set([...guestQuantities.keys(), ...accountQuantities.keys()])) {
+    const wanted = Math.max(guestQuantities.get(id) ?? 0, accountQuantities.get(id) ?? 0)
+    if ((mergedQuantities.get(id) ?? 0) < wanted) adjusted += 1
+  }
+
+  const parts: string[] = []
+  if (added === 1) parts.push('1 article de votre compte a été ajouté à votre panier.')
+  if (added > 1) parts.push(`${added} articles de votre compte ont été ajoutés à votre panier.`)
+  if (adjusted === 1) {
+    parts.push('1 produit a été réduit ou retiré pour respecter le stock ou la limite du panier.')
+  }
+  if (adjusted > 1) {
+    parts.push(
+      `${adjusted} produits ont été réduits ou retirés pour respecter le stock ou la limite du panier.`,
+    )
+  }
+  return { added, adjusted, message: parts.length > 0 ? parts.join(' ') : null }
 }
