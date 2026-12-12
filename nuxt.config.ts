@@ -27,6 +27,9 @@ export default defineNuxtConfig({
       siteUrl: 'http://localhost:3000',
       // Durée de vie du token d'accès. Mettre 1 (NUXT_PUBLIC_AUTH_EXPIRES_IN_MINS=1) pour tester le refresh.
       authExpiresInMins: 30,
+      // Démo des avis (développement) : NUXT_PUBLIC_REVIEWS_FIXTURES=true remplace les avis de
+      // chaque fiche par les 52 avis de tests/fixtures/reviews.json (tri, filtre, dates).
+      reviewsFixtures: false,
     },
   },
 
