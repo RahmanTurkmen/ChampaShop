@@ -30,7 +30,11 @@ export function isRating(value: unknown): value is Rating {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 5
 }
 
-/** Horodatage d'un avis ; une date illisible compte comme la plus ancienne, sans planter */
+/**
+ * Horodatage d'un avis ; une date illisible compte comme la plus ancienne, sans planter.
+ * Dates ISO avec fuseau attendues (DummyJSON les termine toutes par `Z`) : sans fuseau,
+ * `Date.parse` lirait la date dans le fuseau de la machine.
+ */
 function timestamp(review: PublicReview): number {
   const time = Date.parse(review.date)
   return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time
@@ -139,10 +143,16 @@ export function averageRating(reviews: readonly PublicReview[]): number {
  */
 const REVIEW_DATE_FORMAT = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
-/** Date d'un avis en français (« 12 mars 2025 »), ou chaîne vide si la date est illisible */
+/**
+ * Date d'un avis en français (« 12 mars 2025 », « 1er mars 2025 »), ou chaîne vide si la date
+ * est illisible. `Intl` écrit « 1 mars » : le premier jour du mois prend « er », comme en français.
+ */
 export function formatReviewDate(iso: string): string {
   const time = Date.parse(iso)
-  return Number.isNaN(time) ? '' : REVIEW_DATE_FORMAT.format(time)
+  if (Number.isNaN(time)) return ''
+  return REVIEW_DATE_FORMAT.formatToParts(time)
+    .map((part) => (part.type === 'day' && part.value === '1' ? '1er' : part.value))
+    .join('')
 }
 
 /** Libellés des tris, dans l'ordre de la liste déroulante */
