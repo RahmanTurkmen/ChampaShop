@@ -1,0 +1,366 @@
+[
+  {
+    "rating": 5,
+    "comment": "Parfait.",
+    "date": "2025-11-02T09:15:00.000Z",
+    "reviewerName": "Léa Dubois",
+    "reviewerEmail": "lea.dubois@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Très bon produit, conforme à la description et livré en deux jours.",
+    "date": "2025-10-18T18:42:00.000Z",
+    "reviewerName": "Mathis Lefèvre",
+    "reviewerEmail": "mathis.lefevre@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bien, mais l’emballage était un peu abîmé.",
+    "date": "2025-10-18T18:42:00.000Z",
+    "reviewerName": "Chloé Martin",
+    "reviewerEmail": "chloe.martin@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Correct sans plus.",
+    "date": "2025-09-30T07:05:00.000Z",
+    "reviewerName": "Hugo Bernard",
+    "reviewerEmail": "hugo.bernard@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Je recommande à 100 % !",
+    "date": "2025-09-12T12:00:00.000Z",
+    "reviewerName": "Inès Petit",
+    "reviewerEmail": "ines.petit@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Déçu : la couleur ne correspond pas aux photos.",
+    "date": "2025-08-21T16:30:00.000Z",
+    "reviewerName": "Noé Robert",
+    "reviewerEmail": "noe.robert@example.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Arrivé cassé, et le service client n’a jamais répondu à mes deux e-mails. Je ne commanderai plus.",
+    "date": "2025-08-03T21:10:00.000Z",
+    "reviewerName": "Zoé Richard",
+    "reviewerEmail": "zoe.richard@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Deuxième achat, toujours aussi satisfaite. Le rapport qualité-prix est excellent.",
+    "date": "2025-07-14T10:00:00.000Z",
+    "reviewerName": "Léa Dubois",
+    "reviewerEmail": "lea.dubois@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bonne qualité.",
+    "date": "2025-06-29T08:20:00.000Z",
+    "reviewerName": "Gabriel Durand",
+    "reviewerEmail": "gabriel.durand@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Pratique au quotidien, un peu cher.",
+    "date": "2025-06-01T14:45:00.000Z",
+    "reviewerName": "Jade Moreau",
+    "reviewerEmail": "jade.moreau@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Génial !",
+    "date": "2025-05-17T19:00:00.000Z",
+    "reviewerName": "Louis Simon",
+    "reviewerEmail": "louis.simon@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Fait le travail, mais la notice est uniquement en anglais.",
+    "date": "2025-04-30T09:41:02.053Z",
+    "reviewerName": "Ambre Laurent",
+    "reviewerEmail": "ambre.laurent@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Exactement ce que je cherchais.",
+    "date": "2025-04-30T09:41:02.053Z",
+    "reviewerName": "Arthur Michel",
+    "reviewerEmail": "arthur.michel@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Trop petit par rapport à ce qui est annoncé.",
+    "date": "2025-03-12T23:30:00.000Z",
+    "reviewerName": "Rose Garcia",
+    "reviewerEmail": "rose.garcia@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, livraison rapide.",
+    "date": "2025-03-01T00:00:00.000Z",
+    "reviewerName": "Raphaël David",
+    "reviewerEmail": "raphael.david@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Offert pour la Saint-Valentin : succès garanti.",
+    "date": "2025-02-14T11:11:00.000Z",
+    "reviewerName": "Léna Bertrand",
+    "reviewerEmail": "lena.bertrand@example.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Nul.",
+    "date": "2025-01-20T13:37:00.000Z",
+    "reviewerName": "Jules Roux",
+    "reviewerEmail": "jules.roux@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Superbe finition, on sent la qualité des matériaux. Je l’utilise tous les jours depuis un mois et il n’a pas bougé.",
+    "date": "2025-01-05T17:25:00.000Z",
+    "reviewerName": "Alice Vincent",
+    "reviewerEmail": "alice.vincent@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Moyen. Il fait ce qu’on lui demande, rien de plus.",
+    "date": "2024-12-24T22:00:00.000Z",
+    "reviewerName": "Adam Fournier",
+    "reviewerEmail": "adam.fournier@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bon produit, mais j’ai attendu dix jours avant de le recevoir.",
+    "date": "2024-12-10T09:00:00.000Z",
+    "reviewerName": "Léa Dubois",
+    "reviewerEmail": "lea.dubois@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Top.",
+    "date": "2024-11-28T15:15:00.000Z",
+    "reviewerName": "Lucas Morel",
+    "reviewerEmail": "lucas.morel@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "La qualité a baissé depuis mon premier achat.",
+    "date": "2024-11-11T11:11:00.000Z",
+    "reviewerName": "Mila Girard",
+    "reviewerEmail": "mila.girard@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Très contente, je le rachèterai sans hésiter.",
+    "date": "2024-10-31T20:00:00.000Z",
+    "reviewerName": "Éloïse André",
+    "reviewerEmail": "eloise.andre@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Solide et bien pensé.",
+    "date": "2024-10-02T06:30:00.000Z",
+    "reviewerName": "Nathan Lefebvre",
+    "reviewerEmail": "nathan.lefebvre@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Ni bon ni mauvais.",
+    "date": "2024-09-15T12:00:00.000Z",
+    "reviewerName": "Lou Mercier",
+    "reviewerEmail": "lou.mercier@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Impeccable du début à la fin.",
+    "date": "2024-08-08T08:08:00.000Z",
+    "reviewerName": "Timéo Dupont",
+    "reviewerEmail": "timeo.dupont@example.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Ne fonctionne plus après une semaine.",
+    "date": "2024-07-22T19:45:00.000Z",
+    "reviewerName": "Romy Lambert",
+    "reviewerEmail": "romy.lambert@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très satisfait, malgré un petit défaut sur le côté.",
+    "date": "2024-07-04T10:10:00.000Z",
+    "reviewerName": "Sacha Bonnet",
+    "reviewerEmail": "sacha.bonnet@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Parfait pour l’été.",
+    "date": "2024-06-21T21:21:00.000Z",
+    "reviewerName": "Anna François",
+    "reviewerEmail": "anna.francois@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Il manque une vis dans le carton, heureusement j’en avais une.",
+    "date": "2024-05-30T14:00:00.000Z",
+    "reviewerName": "Maël Martinez",
+    "reviewerEmail": "mael.martinez@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Bof.",
+    "date": "2024-05-02T09:30:00.000Z",
+    "reviewerName": "Nina Legrand",
+    "reviewerEmail": "nina.legrand@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Toujours fidèle à cette marque.",
+    "date": "2024-04-16T16:16:00.000Z",
+    "reviewerName": "Léa Dubois",
+    "reviewerEmail": "lea.dubois@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bon rapport qualité-prix.",
+    "date": "2024-03-27T07:45:00.000Z",
+    "reviewerName": "Éthan Garnier",
+    "reviewerEmail": "ethan.garnier@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Magnifique, encore plus beau qu’en photo.",
+    "date": "2024-03-03T18:00:00.000Z",
+    "reviewerName": "Lina Faure",
+    "reviewerEmail": "lina.faure@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Correct pour le prix.",
+    "date": "2024-02-10T13:13:00.000Z",
+    "reviewerName": "Paul Rousseau",
+    "reviewerEmail": "paul.rousseau@example.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Remboursé après trois semaines de discussion. À éviter.",
+    "date": "2024-01-15T10:00:00.000Z",
+    "reviewerName": "Juliette Blanc",
+    "reviewerEmail": "juliette.blanc@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Joyeux Noël à moi-même : aucun regret !",
+    "date": "2023-12-25T09:00:00.000Z",
+    "reviewerName": "Victor Guérin",
+    "reviewerEmail": "victor.guerin@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Fonctionne bien, le bouton est un peu dur.",
+    "date": "2023-11-19T17:30:00.000Z",
+    "reviewerName": "Margaux Muller",
+    "reviewerEmail": "margaux.muller@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Bruyant.",
+    "date": "2023-10-07T12:45:00.000Z",
+    "reviewerName": "Tom Henry",
+    "reviewerEmail": "tom.henry@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Rien à redire.",
+    "date": "2023-09-01T08:00:00.000Z",
+    "reviewerName": "Clémence Roussel",
+    "reviewerEmail": "clemence.roussel@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Fragile : à manipuler avec précaution.",
+    "date": "2023-07-18T15:00:00.000Z",
+    "reviewerName": "Axel Nicolas",
+    "reviewerEmail": "axel.nicolas@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Agréable à utiliser.",
+    "date": "2023-06-06T06:06:00.000Z",
+    "reviewerName": "Camille Perrin",
+    "reviewerEmail": "camille.perrin@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Ça vaut largement son prix.",
+    "date": "2023-05-05T05:05:00.000Z",
+    "reviewerName": "Élise Morin",
+    "reviewerEmail": "elise.morin@example.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Ne correspond pas du tout à la description : taille, couleur et matière sont différentes.",
+    "date": "2023-03-14T15:09:26.000Z",
+    "reviewerName": "Théo Mathieu",
+    "reviewerEmail": "theo.mathieu@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bon achat.",
+    "date": "2023-02-02T20:20:00.000Z",
+    "reviewerName": "Manon Clément",
+    "reviewerEmail": "manon.clement@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Il chauffe un peu, sinon ça va.",
+    "date": "2022-12-01T10:30:00.000Z",
+    "reviewerName": "Enzo Gauthier",
+    "reviewerEmail": "enzo.gauthier@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent !",
+    "date": "2022-10-10T10:10:00.000Z",
+    "reviewerName": "Sarah Dumas",
+    "reviewerEmail": "sarah.dumas@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Mauvaise surprise à l’ouverture du colis.",
+    "date": "2022-08-15T14:00:00.000Z",
+    "reviewerName": "Yanis Fontaine",
+    "reviewerEmail": "yanis.fontaine@example.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Je suis content de mon achat, même si la livraison a pris du temps.",
+    "date": "2022-05-20T09:45:00.000Z",
+    "reviewerName": "Lola Chevalier",
+    "reviewerEmail": "lola.chevalier@example.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Passable.",
+    "date": "2021-11-30T18:00:00.000Z",
+    "reviewerName": "Ruben Robin",
+    "reviewerEmail": "ruben.robin@example.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Toujours en parfait état après plusieurs années.",
+    "date": "2021-09-09T09:09:00.000Z",
+    "reviewerName": "Maëlys Masson",
+    "reviewerEmail": "maelys.masson@example.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Très déçu par la durée de vie de la batterie.",
+    "date": "2021-06-01T12:00:00.000Z",
+    "reviewerName": "Noah Sanchez",
+    "reviewerEmail": "noah.sanchez@example.com"
+  }
+]
