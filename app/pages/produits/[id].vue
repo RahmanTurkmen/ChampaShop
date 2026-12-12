@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import type { PublicProduct } from '~/types/dummyjson'
 import { useCartStore } from '~/stores/cart'
 import { categoryLabel } from '~/utils/category'
 import { getHttpStatus } from '~/utils/http'
 import { formatPrice } from '~/utils/money'
+import {
+  mergeReviewQuery,
+  parseReviewQuery,
+  toPublicReview,
+  type ReviewQuery,
+} from '~/utils/reviews'
 import { discountBadge, stockStatus, type StockStatus } from '~/utils/stock'
 
 const route = useRoute()
 const api = useProductsApi()
 const cart = useCartStore()
-const { siteUrl } = useRuntimeConfig().public
+const { siteUrl, reviewsFixtures } = useRuntimeConfig().public
 
 const productId = Number(route.params.id)
 
@@ -17,8 +24,22 @@ if (!Number.isInteger(productId) || productId <= 0) {
   throw createError({ statusCode: 404, statusMessage: 'Produit introuvable', fatal: true })
 }
 
-const { data: product, error } = await useAsyncData(`product:${productId}`, (_nuxtApp, { signal }) =>
-  api.getProduct(productId, signal),
+/**
+ * Démo en développement (NUXT_PUBLIC_REVIEWS_FIXTURES=true) : les avis du produit sont remplacés
+ * par le jeu de 52 avis des tests. Import dynamique : ce fichier n'est chargé que si la démo
+ * est active.
+ * Les e-mails du jeu de test passent eux aussi par `toPublicReview`.
+ */
+async function withFixtureReviews(loaded: PublicProduct): Promise<PublicProduct> {
+  if (!reviewsFixtures) return loaded
+  const { default: fixtures } = await import('~~/tests/fixtures/reviews.json')
+  return { ...loaded, reviews: fixtures.map(toPublicReview) }
+}
+
+// Clé fixe : changer le tri ou le filtre des avis (route.query) ne relance pas ce chargement.
+const { data: product, error } = await useAsyncData(
+  `product:${productId}`,
+  async (_nuxtApp, { signal }) => withFixtureReviews(await api.getProduct(productId, signal)),
 )
 
 // Identifiant inexistant (l'API répond 404) : on renvoie une vraie page 404, pas une page vide
@@ -41,6 +62,20 @@ const inCart = computed<number>(() => cart.quantityOf(productId))
 // la page reste ouverte, il n'est pas relu avant l'ajout. Il est revérifié au rechargement de /panier.
 const canAddMore = computed<boolean>(() => stock.value.available && inCart.value < (product.value?.stock ?? 0))
 const addMessage = ref<string | null>(null)
+
+/** L'URL est la source de vérité des avis : ?avis_tri=note_desc&avis_notes=4,5 */
+const reviewQuery = computed<ReviewQuery>(() => parseReviewQuery(route.query))
+
+/**
+ * Seule la query change (même chemin) : Nuxt ne remonte pas en haut de la page et ne recharge
+ * pas le produit. `replace` évite d'ajouter une entrée d'historique à chaque case cochée.
+ */
+async function updateReviewQuery(next: ReviewQuery): Promise<void> {
+  await navigateTo(
+    { path: route.path, query: mergeReviewQuery(route.query, next) },
+    { replace: true },
+  )
+}
 
 function addToCart(): void {
   const current = product.value
@@ -129,16 +164,7 @@ useSeoMeta({
       </div>
     </article>
 
-    <section v-if="product.reviews.length > 0" class="reviews" aria-labelledby="reviews-title">
-      <h2 id="reviews-title">Avis clients</h2>
-      <ul>
-        <li v-for="review in product.reviews" :key="`${review.reviewerEmail}-${review.date}`" class="card review">
-          <RatingStars :rating="review.rating" />
-          <p>{{ review.comment }}</p>
-          <p class="muted">{{ review.reviewerName }}</p>
-        </li>
-      </ul>
-    </section>
+    <ReviewList :reviews="product.reviews" :query="reviewQuery" @update="updateReviewQuery" />
 
     <RecentlyViewed :exclude-id="productId" />
   </div>
@@ -228,17 +254,5 @@ useSeoMeta({
 
 .product__details dd {
   margin: 0;
-}
-
-.reviews ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  list-style: none;
-  padding: 0;
-}
-
-.review {
-  padding: 16px;
 }
 </style>
