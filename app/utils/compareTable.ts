@@ -2,7 +2,7 @@
  * Logique pure du tableau comparatif (F6) : construction des lignes, meilleure valeur
  * et détection des lignes identiques. Le composant CompareTable.vue ne fait qu'afficher.
  */
-import type { Dimensions, Product } from '~/types/dummyjson'
+import type { Dimensions, PublicProduct } from '~/types/dummyjson'
 import { categoryLabel } from './category'
 import { formatPrice } from './money'
 import { discountBadge } from './stock'
@@ -73,9 +73,9 @@ export function formatDimensions(dimensions: Dimensions): string {
 interface RowDefinition {
   key: CompareRowKey
   label: string
-  text: (product: Product) => string
+  text: (product: PublicProduct) => string
   /** Valeur numérique comparée pour la meilleure valeur, avec la règle et le libellé */
-  best?: { value: (product: Product) => number; rule: BestRule; label: string }
+  best?: { value: (product: PublicProduct) => number; rule: BestRule; label: string }
 }
 
 const ROWS: RowDefinition[] = [
@@ -115,7 +115,7 @@ const ROWS: RowDefinition[] = [
 ]
 
 /** Construit les lignes du tableau, une cellule par produit, dans l'ordre des produits */
-export function buildCompareRows(products: Product[]): CompareRow[] {
+export function buildCompareRows(products: PublicProduct[]): CompareRow[] {
   return ROWS.map((row): CompareRow => {
     const texts = products.map(row.text)
     const winners = row.best ? bestIndexes(products.map(row.best.value), row.best.rule) : []

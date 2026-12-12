@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Product } from '~/types/dummyjson'
+import type { PublicProduct } from '~/types/dummyjson'
 import { buildCompareRows, visibleCompareRows, type CompareRow } from '~/utils/compareTable'
 
-const props = defineProps<{ products: Product[] }>()
+const props = defineProps<{ products: PublicProduct[] }>()
 
 const onlyDifferences = ref<boolean>(false)
 

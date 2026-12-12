@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product } from '~/types/dummyjson'
+import type { PublicProduct } from '~/types/dummyjson'
 import { useCompareStore } from '~/stores/compare'
 import {
   canonicalCompareQuery,
@@ -13,7 +13,7 @@ import { getHttpStatus } from '~/utils/http'
 /** Résultat du chargement d'un produit de l'URL */
 interface CompareSlot {
   id: number
-  product: Product | null
+  product: PublicProduct | null
   /** true si l'API répond 404 : le produit est retiré de l'URL */
   notFound: boolean
 }
@@ -36,7 +36,7 @@ const requestedIds = computed<number[]>(() => parseCompareQuery(route.query.ids)
  * sans ce cache, le produit 1 serait redemandé à DummyJSON alors qu'on l'a déjà.
  * Simple Map non réactive : elle n'a pas besoin d'être transmise du serveur au client.
  */
-const loaded = new Map<number, Product>()
+const loaded = new Map<number, PublicProduct>()
 
 /**
  * Chargement en parallèle (DummyJSON n'a pas d'appel multi-identifiants) avec
@@ -74,7 +74,7 @@ for (const slot of slots.value) {
 const validIds = computed<number[]>(() =>
   slots.value.filter((slot) => !slot.notFound).map((slot) => slot.id),
 )
-const products = computed<Product[]>(() =>
+const products = computed<PublicProduct[]>(() =>
   slots.value.flatMap((slot) => (slot.product ? [slot.product] : [])),
 )
 const failedIds = computed<number[]>(() =>
