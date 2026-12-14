@@ -15,12 +15,16 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['app/utils/**/*.ts'],
-      reporter: ['text', 'html'],
-      // La CI échoue si la couverture du moteur de promotions passe sous 90 %.
+      // skipFull: false : les fichiers couverts à 100 % restent listés dans le terminal et la CI
+      reporter: [['text', { skipFull: false }], 'html'],
+      // La CI échoue si la couverture du moteur de promotions passe sous 90 %
+      // (lignes, branches et fonctions). Les autres fichiers de utils/ apparaissent dans le
+      // rapport (include ci-dessus) mais n'ont pas de seuil bloquant.
       thresholds: {
         'app/utils/promotions.ts': {
           lines: 90,
           branches: 90,
+          functions: 90,
         },
       },
     },
