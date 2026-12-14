@@ -260,3 +260,39 @@ export function toPublicProduct(product: Product): PublicProduct {
   const reviews: readonly Review[] = Array.isArray(product.reviews) ? product.reviews : []
   return { ...product, reviews: reviews.map(toPublicReview) }
 }
+
+/** Une barre de l'histogramme des notes (F8c) : tout ce que le composant affiche, déjà calculé */
+export interface RatingBar {
+  rating: Rating
+  count: number
+  /** Pourcentage entier de 0 à 100 (la somme des 5 barres vaut 100, sauf liste vide) */
+  percent: number
+  /** Vrai si la note fait partie du filtre (`aria-pressed`) */
+  selected: boolean
+  /** « 5 étoiles », « 1 étoile » */
+  label: string
+  /** « 19 avis, 37 % » : écrit en texte, pas seulement porté par la longueur de la barre */
+  values: string
+}
+
+/** Espace insécable avant « % », comme le veut la typographie française */
+const PERCENT_SUFFIX = ' %'
+
+/** Barres de 5 étoiles à 1, à partir de la répartition de `computeRatingDistribution` */
+export function ratingBars(
+  distribution: RatingDistribution,
+  selected: readonly number[],
+): RatingBar[] {
+  const wanted = normalizeRatings(selected)
+  return [...RATINGS].reverse().map((rating) => {
+    const { count, percent } = distribution[rating]
+    return {
+      rating,
+      count,
+      percent,
+      selected: wanted.includes(rating),
+      label: `${rating} étoile${rating > 1 ? 's' : ''}`,
+      values: `${count} avis, ${percent}${PERCENT_SUFFIX}`,
+    }
+  })
+}
