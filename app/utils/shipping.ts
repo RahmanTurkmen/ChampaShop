@@ -148,3 +148,31 @@ export function prefillShipping(current: ShippingInfo, user: User | null): Shipp
   }
   return next
 }
+
+/** Libellés des champs : formulaire et récapitulatif des erreurs utilisent les mêmes */
+export const SHIPPING_LABELS: Readonly<Record<ShippingField, string>> = {
+  name: 'Nom complet',
+  address: 'Adresse',
+  postalCode: 'Code postal',
+  city: 'Ville',
+  phone: 'Téléphone',
+}
+
+export interface ShippingErrorItem {
+  field: ShippingField
+  label: string
+  message: string
+}
+
+/**
+ * Erreurs dans l'ordre des champs du formulaire, pour le récapitulatif : l'ordre de lecture
+ * du lecteur d'écran est alors le même que l'ordre de tabulation.
+ */
+export function shippingErrorList(errors: ShippingErrors): ShippingErrorItem[] {
+  const list: ShippingErrorItem[] = []
+  for (const field of SHIPPING_FIELDS) {
+    const message = errors[field]
+    if (message !== undefined) list.push({ field, label: SHIPPING_LABELS[field], message })
+  }
+  return list
+}

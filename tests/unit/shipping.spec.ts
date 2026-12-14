@@ -3,9 +3,11 @@ import type { User } from '../../app/types/dummyjson'
 import type { ShippingInfo } from '../../app/types/shipping'
 import {
   EMPTY_SHIPPING,
+  SHIPPING_LABELS,
   SHIPPING_MESSAGES as M,
   normalizePhone,
   prefillShipping,
+  shippingErrorList,
   shippingFromUser,
   validateShipping,
 } from '../../app/utils/shipping'
@@ -229,5 +231,25 @@ describe('pré-remplissage depuis /auth/me', () => {
   it('un téléphone étranger pré-rempli est proposé mais refusé à la validation', () => {
     const prefilled = prefillShipping(EMPTY_SHIPPING, user)
     expect(errorsFor(prefilled)).toEqual({ phone: M.phoneInvalid })
+  })
+})
+
+describe('shippingErrorList', () => {
+  it('suit l\'ordre des champs du formulaire, pas celui de l\'objet', () => {
+    const list = shippingErrorList({ phone: M.phoneInvalid, name: M.nameRequired })
+    expect(list).toEqual([
+      { field: 'name', label: 'Nom complet', message: M.nameRequired },
+      { field: 'phone', label: 'Téléphone', message: M.phoneInvalid },
+    ])
+  })
+
+  it('renvoie une liste vide sans erreur', () => {
+    expect(shippingErrorList({})).toEqual([])
+  })
+
+  it('donne un libellé à chaque champ du formulaire', () => {
+    const all = shippingErrorList(errorsFor({}))
+    expect(all.map((item) => item.field)).toEqual(['name', 'address', 'postalCode', 'city', 'phone'])
+    expect(all.every((item) => item.label === SHIPPING_LABELS[item.field])).toBe(true)
   })
 })
