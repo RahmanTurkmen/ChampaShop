@@ -91,6 +91,40 @@ export interface ProductsResponse<T = Product> {
   limit: number
 }
 
+/**
+ * Produit d'un panier DummyJSON. Ni catégorie ni stock : ils sont rechargés depuis
+ * /products/{id} avant la fusion (F9b).
+ */
+export interface ApiCartProduct {
+  id: number
+  title: string
+  price: number
+  quantity: number
+  total: number
+  discountPercentage: number
+  discountedTotal: number
+  thumbnail: string
+}
+
+/** Panier DummyJSON */
+export interface ApiCart {
+  id: number
+  products: ApiCartProduct[]
+  total: number
+  discountedTotal: number
+  userId: number
+  totalProducts: number
+  totalQuantity: number
+}
+
+/** Réponse de GET /carts/user/{id} : `carts: []` si le compte n'a pas de panier */
+export interface UserCartsResponse {
+  carts: ApiCart[]
+  total: number
+  skip: number
+  limit: number
+}
+
 /** Élément de GET /products/categories */
 export interface Category {
   slug: string

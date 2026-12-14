@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useAuthStore } from '~/stores/auth'
+import { useCartStore } from '~/stores/cart'
 import { getHttpStatus } from '~/utils/http'
 import { safeRedirectPath } from '~/utils/redirect'
 
 const auth = useAuthStore()
+const cart = useCartStore()
 const route = useRoute()
 
 const username = ref<string>('')
@@ -23,6 +25,9 @@ async function onSubmit(): Promise<void> {
   submitting.value = true
   try {
     await auth.login(username.value.trim(), password.value)
+    // F9b : fusion du panier du compte, ici seulement (une fois par connexion, dans le navigateur).
+    // Elle ne lève jamais d'erreur : un échec n'empêche pas la connexion.
+    if (auth.user) await cart.mergeAccountCart(auth.user.id)
     await navigateTo(redirectTo.value, { replace: true })
   } catch (error) {
     errorMessage.value =
