@@ -1,13 +1,14 @@
 import type { ComputedRef, Ref } from 'vue'
+import type { ShippingInfo } from '~/types/shipping'
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { highestAllowedStep, type CheckoutStepId } from '~/utils/checkout'
 
 /**
- * Données saisies dans le tunnel. Les types précis sont fournis par les étapes
- * qui les remplissent (coordonnées : F9d, livraison et paiement : F9e).
+ * Données saisies dans le tunnel. Coordonnées : `ShippingInfo` (F9d), déjà validées par Zod.
+ * Livraison et paiement : type précisé par F9e.
  */
-export type CheckoutCustomer = Record<string, string>
+export type CheckoutCustomer = ShippingInfo
 export type CheckoutDelivery = Record<string, string>
 
 export interface CheckoutStore {
