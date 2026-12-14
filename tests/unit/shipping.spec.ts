@@ -112,7 +112,10 @@ describe('validateShipping : code postal', () => {
     ['75\u00a0002', '75002'],
   ])('accepte « %s » et retire les espaces : %s', (postalCode, normalized) => {
     const result = validateShipping({ ...valid, postalCode })
-    expect(result).toEqual({ success: true, data: { ...valid, phone: '0612345678', postalCode: normalized } })
+    expect(result).toEqual({
+      success: true,
+      data: { ...valid, phone: '0612345678', postalCode: normalized },
+    })
   })
 
   it('accepte un code commençant par 0 (01000, 06000)', () => {

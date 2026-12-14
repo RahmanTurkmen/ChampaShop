@@ -88,9 +88,9 @@ const shippingSchema = z.object({
     z.string().min(5, { error: SHIPPING_MESSAGES.addressTooShort }),
   ),
   // Espaces tolérés comme pour le téléphone (« 51 100 » → « 51100 »)
-  postalCode: requiredText(SHIPPING_MESSAGES.postalCodeRequired, (value) => value.replace(/\s/g, '')).pipe(
-    z.string().regex(/^\d{5}$/, { error: SHIPPING_MESSAGES.postalCodeInvalid }),
-  ),
+  postalCode: requiredText(SHIPPING_MESSAGES.postalCodeRequired, (value) =>
+    value.replace(/\s/g, ''),
+  ).pipe(z.string().regex(/^\d{5}$/, { error: SHIPPING_MESSAGES.postalCodeInvalid })),
   city: boundedText(SHIPPING_MESSAGES.cityRequired).pipe(
     z.string().regex(PERSON_OR_PLACE, { error: SHIPPING_MESSAGES.cityInvalid }),
   ),
