@@ -312,12 +312,20 @@ describe('averageRating', () => {
 describe('formatReviewDate', () => {
   it('écrit la date en français', () => {
     expect(formatReviewDate('2025-03-12T09:41:02.053Z')).toBe('12 mars 2025')
-    expect(formatReviewDate('2024-08-01T12:00:00.000Z')).toBe('1 août 2024')
+  })
+
+  it('écrit « 1er » pour le premier jour du mois, et seulement pour lui', () => {
+    expect(formatReviewDate('2024-08-01T12:00:00.000Z')).toBe('1er août 2024')
+    expect(formatReviewDate('2025-01-01T00:00:00.000Z')).toBe('1er janvier 2025')
+    expect(formatReviewDate('2025-03-11T10:00:00.000Z')).toBe('11 mars 2025')
+    expect(formatReviewDate('2025-03-21T10:00:00.000Z')).toBe('21 mars 2025')
+    expect(formatReviewDate('2025-03-31T10:00:00.000Z')).toBe('31 mars 2025')
   })
 
   it('reste en UTC : 23 h 30 UTC le 12 mars donne bien le 12 mars, quel que soit le fuseau', () => {
     expect(formatReviewDate('2025-03-12T23:30:00.000Z')).toBe('12 mars 2025')
-    expect(formatReviewDate('2025-03-01T00:00:00.000Z')).toBe('1 mars 2025')
+    expect(formatReviewDate('2025-03-01T00:00:00.000Z')).toBe('1er mars 2025')
+    expect(formatReviewDate('2025-02-28T23:30:00.000Z')).toBe('28 février 2025')
   })
 
   it('renvoie une chaîne vide pour une date illisible', () => {

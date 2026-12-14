@@ -50,6 +50,16 @@ export interface Product {
   thumbnail: string
 }
 
+/**
+ * Avis sans l'adresse e-mail de son auteur (RGPD). L'e-mail est retiré dès la réception
+ * (`toPublicReview` dans `utils/reviews.ts`) : il n'arrive jamais jusqu'au HTML ni au JSON
+ * `__NUXT_DATA__` envoyé au navigateur.
+ */
+export type PublicReview = Omit<Review, 'reviewerEmail'>
+
+/** Produit renvoyé par `useProductsApi().getProduct` : ses avis sont des `PublicReview`. */
+export type PublicProduct = Omit<Product, 'reviews'> & { reviews: PublicReview[] }
+
 /** Champs demandés via `select` pour les cartes du catalogue (payload réduit). */
 export const PRODUCT_SUMMARY_FIELDS = [
   'title',
