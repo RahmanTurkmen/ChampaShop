@@ -1,6 +1,7 @@
 import type {
   Category,
   CompareThumbnail,
+  CreatedCart,
   Product,
   ProductSummary,
   ProductsResponse,
@@ -19,6 +20,7 @@ import {
   type CatalogQuery,
 } from '~/utils/catalog'
 import { CART_PRODUCT_FIELDS, type CartProduct } from '~/utils/cart'
+import type { OrderPayload } from '~/utils/order'
 import { toPublicProduct } from '~/utils/reviews'
 
 export interface CatalogPage {
@@ -39,6 +41,8 @@ export interface ProductsApi {
   getRecentlyViewedProduct: (id: number, signal?: AbortSignal) => Promise<RecentlyViewedProduct>
   /** Paniers enregistrés d'un compte (F9b) : sans catégorie ni stock, voir `ApiCartProduct` */
   getUserCart: (userId: number, signal?: AbortSignal) => Promise<UserCartsResponse>
+  /** Commande (F9e) : DummyJSON simule `POST /carts/add`, rien n'est enregistré côté serveur */
+  createOrder: (payload: OrderPayload, signal?: AbortSignal) => Promise<CreatedCart>
 }
 
 /**
@@ -128,5 +132,7 @@ export function useProductsApi(): ProductsApi {
     getRecentlyViewedProduct: (id, signal) =>
       get<RecentlyViewedProduct>(`/products/${id}`, { select: RECENTLY_VIEWED_FIELDS.join(',') }, signal),
     getUserCart: (userId, signal) => get<UserCartsResponse>(`/carts/user/${userId}`, {}, signal),
+    createOrder: (payload, signal) =>
+      $fetch<CreatedCart>('/carts/add', { baseURL: apiBase, method: 'POST', body: payload, signal }),
   }
 }

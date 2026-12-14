@@ -22,6 +22,8 @@ export interface CheckoutProgress {
   isLoggedIn: boolean
   hasCustomer: boolean
   hasDelivery: boolean
+  /** Commande confirmée : le panier est vide, seule la confirmation reste affichable */
+  hasOrder: boolean
 }
 
 /** Convertit `?etape=` en numéro d'étape valide ; `null` si la valeur est absente ou invalide. */
@@ -34,6 +36,7 @@ export function parseStep(value: unknown): CheckoutStepId | null {
 
 /** Étape la plus avancée que l'on peut afficher avec les données disponibles. */
 export function highestAllowedStep(progress: CheckoutProgress): CheckoutStepId {
+  if (progress.hasOrder) return 5
   if (!progress.hasItems) return 1
   if (!progress.isLoggedIn) return 2
   if (!progress.hasCustomer) return 3
@@ -43,6 +46,8 @@ export function highestAllowedStep(progress: CheckoutProgress): CheckoutStepId {
 
 /** Étape à afficher : celle demandée si elle est autorisée, sinon la plus avancée possible. */
 export function resolveStep(requested: unknown, progress: CheckoutProgress): CheckoutStepId {
+  // Une fois la commande confirmée, le retour navigateur ne mène plus qu'à la confirmation
+  if (progress.hasOrder) return LAST_STEP
   const wanted = parseStep(requested) ?? FIRST_STEP
   return Math.min(wanted, highestAllowedStep(progress)) as CheckoutStepId
 }
