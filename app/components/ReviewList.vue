@@ -50,6 +50,11 @@ const average = computed<number>(() => averageRating(props.reviews))
 const distribution = computed<RatingDistribution>(() => computeRatingDistribution(props.reviews))
 const isFiltered = computed<boolean>(() => props.query.ratings.length > 0)
 
+/** Identifiants uniques par instance (`useId()` : même valeur côté serveur et après hydratation) */
+const uid = useId()
+const titleId = `${uid}-title`
+const sortId = `${uid}-sort`
+
 function plural(count: number, word: string): string {
   return `${count} ${word}${count > 1 ? 's' : ''}`
 }
@@ -83,8 +88,8 @@ function resetFilter(): void {
 </script>
 
 <template>
-  <section class="reviews" aria-labelledby="reviews-title">
-    <h2 id="reviews-title">Avis clients</h2>
+  <section class="reviews" :aria-labelledby="titleId">
+    <h2 :id="titleId">Avis clients</h2>
 
     <p v-if="reviews.length === 0" class="muted">Aucun avis pour le moment.</p>
 
@@ -104,8 +109,8 @@ function resetFilter(): void {
 
         <div class="reviews__actions">
           <div class="field">
-            <label for="reviews-sort">Trier les avis</label>
-            <select id="reviews-sort" class="select" :value="query.sort" @change="onSortChange">
+            <label :for="sortId">Trier les avis</label>
+            <select :id="sortId" class="select" :value="query.sort" @change="onSortChange">
               <!-- `selected` : le tri d'un lien partagé est déjà affiché dans le HTML serveur -->
               <option
                 v-for="sort in REVIEW_SORTS"

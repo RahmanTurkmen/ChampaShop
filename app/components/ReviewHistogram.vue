@@ -16,15 +16,21 @@ const emit = defineEmits<{
 }>()
 
 const bars = computed<RatingBar[]>(() => ratingBars(props.distribution, props.selected))
+
+/**
+ * Identifiants uniques par instance : deux histogrammes sur la même page n'auront jamais le même
+ * `id`. `useId()` donne la même valeur au rendu serveur et à l'hydratation (pas d'avertissement).
+ */
+const uid = useId()
+const titleId = `${uid}-title`
+const helpId = `${uid}-help`
 </script>
 
 <template>
   <div class="histogram">
-    <p id="histogram-title" class="histogram__title">Répartition des notes</p>
-    <p id="histogram-help" class="histogram__help muted">
-      Cliquez sur une note pour filtrer les avis.
-    </p>
-    <ul class="histogram__list" aria-labelledby="histogram-title" aria-describedby="histogram-help">
+    <p :id="titleId" class="histogram__title">Répartition des notes</p>
+    <p :id="helpId" class="histogram__help muted">Cliquez sur une note pour filtrer les avis.</p>
+    <ul class="histogram__list" :aria-labelledby="titleId" :aria-describedby="helpId">
       <li v-for="bar in bars" :key="bar.rating">
         <!-- Nom accessible lu par NVDA : « 5 étoiles : 19 avis, 37 %, bouton bascule, enfoncé » -->
         <button
