@@ -4,7 +4,9 @@ import type {
   Product,
   ProductSummary,
   ProductsResponse,
+  PublicProduct,
   RecentlyViewedProduct,
+  UserCartsResponse,
 } from '~/types/dummyjson'
 import { COMPARE_THUMBNAIL_FIELDS, PRODUCT_SUMMARY_FIELDS, RECENTLY_VIEWED_FIELDS } from '~/types/dummyjson'
 import {
@@ -17,6 +19,7 @@ import {
   type CatalogQuery,
 } from '~/utils/catalog'
 import { CART_PRODUCT_FIELDS, type CartProduct } from '~/utils/cart'
+import { toPublicProduct } from '~/utils/reviews'
 
 export interface CatalogPage {
   products: ProductSummary[]
@@ -30,10 +33,12 @@ type QueryValue = string | number | undefined
 export interface ProductsApi {
   getCatalogPage: (state: CatalogQuery, signal?: AbortSignal) => Promise<CatalogPage>
   getCategories: (signal?: AbortSignal) => Promise<Category[]>
-  getProduct: (id: number, signal?: AbortSignal) => Promise<Product>
+  getProduct: (id: number, signal?: AbortSignal) => Promise<PublicProduct>
   getCartProduct: (id: number, signal?: AbortSignal) => Promise<CartProduct>
   getCompareThumbnail: (id: number, signal?: AbortSignal) => Promise<CompareThumbnail>
   getRecentlyViewedProduct: (id: number, signal?: AbortSignal) => Promise<RecentlyViewedProduct>
+  /** Paniers enregistrés d'un compte (F9b) : sans catégorie ni stock, voir `ApiCartProduct` */
+  getUserCart: (userId: number, signal?: AbortSignal) => Promise<UserCartsResponse>
 }
 
 /**
@@ -114,12 +119,14 @@ export function useProductsApi(): ProductsApi {
   return {
     getCatalogPage,
     getCategories: (signal) => get<Category[]>('/products/categories', {}, signal),
-    getProduct: (id, signal) => get<Product>(`/products/${id}`, {}, signal),
+    // Les e-mails des auteurs d'avis sont retirés ici, avant tout rendu (RGPD)
+    getProduct: (id, signal) => get<Product>(`/products/${id}`, {}, signal).then(toPublicProduct),
     getCartProduct: (id, signal) =>
       get<CartProduct>(`/products/${id}`, { select: CART_PRODUCT_FIELDS.join(',') }, signal),
     getCompareThumbnail: (id, signal) =>
       get<CompareThumbnail>(`/products/${id}`, { select: COMPARE_THUMBNAIL_FIELDS.join(',') }, signal),
     getRecentlyViewedProduct: (id, signal) =>
       get<RecentlyViewedProduct>(`/products/${id}`, { select: RECENTLY_VIEWED_FIELDS.join(',') }, signal),
+    getUserCart: (userId, signal) => get<UserCartsResponse>(`/carts/user/${userId}`, {}, signal),
   }
 }

@@ -50,6 +50,16 @@ export interface Product {
   thumbnail: string
 }
 
+/**
+ * Avis sans l'adresse e-mail de son auteur (RGPD). L'e-mail est retiré dès la réception
+ * (`toPublicReview` dans `utils/reviews.ts`) : il n'arrive jamais jusqu'au HTML ni au JSON
+ * `__NUXT_DATA__` envoyé au navigateur.
+ */
+export type PublicReview = Omit<Review, 'reviewerEmail'>
+
+/** Produit renvoyé par `useProductsApi().getProduct` : ses avis sont des `PublicReview`. */
+export type PublicProduct = Omit<Product, 'reviews'> & { reviews: PublicReview[] }
+
 /** Champs demandés via `select` pour les cartes du catalogue (payload réduit). */
 export const PRODUCT_SUMMARY_FIELDS = [
   'title',
@@ -76,6 +86,40 @@ export type RecentlyViewedProduct = Pick<Product, 'id' | (typeof RECENTLY_VIEWED
 /** Réponse paginée de /products, /products/search et /products/category/:slug */
 export interface ProductsResponse<T = Product> {
   products: T[]
+  total: number
+  skip: number
+  limit: number
+}
+
+/**
+ * Produit d'un panier DummyJSON. Ni catégorie ni stock : ils sont rechargés depuis
+ * /products/{id} avant la fusion (F9b).
+ */
+export interface ApiCartProduct {
+  id: number
+  title: string
+  price: number
+  quantity: number
+  total: number
+  discountPercentage: number
+  discountedTotal: number
+  thumbnail: string
+}
+
+/** Panier DummyJSON */
+export interface ApiCart {
+  id: number
+  products: ApiCartProduct[]
+  total: number
+  discountedTotal: number
+  userId: number
+  totalProducts: number
+  totalQuantity: number
+}
+
+/** Réponse de GET /carts/user/{id} : `carts: []` si le compte n'a pas de panier */
+export interface UserCartsResponse {
+  carts: ApiCart[]
   total: number
   skip: number
   limit: number
