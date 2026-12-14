@@ -24,11 +24,15 @@ await useAsyncData('checkout-products', async () => {
   return true
 })
 
-// Panier vide : retour au panier avec un message
-if (cart.lines.length === 0) {
+// Panier vide : retour au panier avec un message, au chargement comme quand on supprime la dernière ligne
+async function leaveIfCartEmpty(): Promise<void> {
+  if (cart.lines.length > 0) return
   cart.notice = 'Votre panier est vide : ajoutez des produits avant de passer commande.'
   await navigateTo('/panier', { replace: true })
 }
+
+await leaveIfCartEmpty()
+watch(() => cart.lines.length, leaveIfCartEmpty)
 
 const progress = computed(() => ({
   hasItems: cart.lines.length > 0,

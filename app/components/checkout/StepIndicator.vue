@@ -3,7 +3,8 @@ import { CHECKOUT_STEPS, stepStatus, type CheckoutStepId } from '~/utils/checkou
 
 defineProps<{ current: CheckoutStepId }>()
 
-const STATUS_TEXT = { done: 'terminée', current: 'étape en cours', upcoming: 'à venir' } as const
+// Pas de texte pour l'étape en cours : `aria-current="step"` la fait déjà annoncer (« étape actuelle »)
+const STATUS_TEXT = { done: 'terminée', upcoming: 'à venir' } as const
 </script>
 
 <template>
@@ -20,7 +21,9 @@ const STATUS_TEXT = { done: 'terminée', current: 'étape en cours', upcoming: '
           stepStatus(step.id, current) === 'done' ? '✓' : step.id
         }}</span>
         <span class="steps__label">{{ step.label }}</span>
-        <span class="sr-only"> ({{ STATUS_TEXT[stepStatus(step.id, current)] }})</span>
+        <span v-if="step.id !== current" class="sr-only">
+          ({{ STATUS_TEXT[stepStatus(step.id, current) as 'done' | 'upcoming'] }})
+        </span>
       </li>
     </ol>
   </nav>
@@ -55,9 +58,9 @@ const STATUS_TEXT = { done: 'terminée', current: 'étape en cours', upcoming: '
 
 /* Trois états distingués par la forme et le trait, pas seulement par la couleur */
 .steps__item--done .steps__num {
-  color: #fff;
-  background: #1f2937;
-  border-color: #1f2937;
+  color: var(--color-surface);
+  background: var(--color-text);
+  border-color: var(--color-text);
 }
 .steps__item--current .steps__label {
   font-weight: 700;
