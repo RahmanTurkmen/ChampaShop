@@ -48,7 +48,7 @@ Variables d'environnement facultatives (fichier `.env`, jamais commité) :
 | `npm run format` | Formate le code avec Prettier |
 | `npm run typecheck` | Vérification TypeScript stricte (`nuxt typecheck`) |
 | `npm run test` | Tests unitaires Vitest |
-| `npm run test:coverage` | Tests + couverture (échec si < 90 % sur `utils/promotions.ts`) |
+| `npm run test:coverage` | Tests + couverture de `app/utils/` (échec si `utils/promotions.ts` passe sous 90 % en lignes, branches ou fonctions) |
 
 La CI GitHub Actions (`.github/workflows/ci.yml`) lance `install → lint → typecheck → test:coverage → build` sur chaque Pull Request.
 
