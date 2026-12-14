@@ -1,0 +1,48 @@
+# Accessibilité de ChampaShop
+
+Compte rendu de l'audit de la semaine 3 (issue #53). Ce document sépare ce qui a été **mesuré par un script**, ce qui a été **testé à la main** et ce qui **reste à faire**. Les cases non cochées ne sont pas des oublis cachés : elles sont à réaliser avant la release.
+
+## Méthode
+
+| Contrôle | Outil | État |
+|---|---|---|
+| `lang`, titre unique, `<h1>` unique, hiérarchie des titres, `alt`, `<main>`, lien d'évitement, taille des cibles, contraste | Script Playwright (hors dépôt) sur le build de production, pages `/`, `/produits`, `/produits/1`, `/panier`, `/comparer`, `/connexion`, en thème clair **et** sombre | Fait |
+| Tunnel de commande : focus sur le `<h1>` de chaque étape, remplissage au clavier seul, récapitulatif d'erreurs avec focus, message d'erreur de connexion | Test e2e `tests/e2e/checkout.spec.ts` (CI), sélecteurs `getByRole` / `getByLabel` uniquement | Fait |
+| Parcours clavier à la main de toutes les pages (ordre de tabulation, pas de piège, focus visible) | Navigateur + clavier | **À faire** |
+| Lecteur d'écran (NVDA ou VoiceOver) : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » | NVDA sous Windows | **À faire** |
+
+Ce que le script ne peut pas dire : si l'ordre de tabulation est **logique**, si les annonces sont **compréhensibles**, si le focus visible se voit sur tous les fonds. Un score Lighthouse de 100 ne le prouve pas non plus : l'outil vérifie des règles mécaniques (un `alt` existe) et non leur pertinence (le texte est-il utile ?) ni le parcours réel d'un utilisateur au clavier.
+
+## Résultats mesurés
+
+| Point | Résultat |
+|---|---|
+| `lang="fr"` | Présent sur toutes les pages |
+| Titres de page | Uniques (« Accueil », « Catalogue », nom du produit, « Panier », « Comparer des produits », « Connexion » + « · ChampaShop ») ; le tunnel ajoute « Étape n sur 5 » |
+| Titres | Un seul `<h1>` par page, aucun saut de niveau |
+| Images | Aucune `<img>` sans attribut `alt` |
+| Lien d'évitement | Premier élément focusable de toutes les pages testées, visible au focus, amène sur `#contenu` |
+| `prefers-reduced-motion` | La seule animation du site (squelette de chargement) est désactivée |
+| Contraste du texte | Conforme (4,5:1) en clair et en sombre, sauf les étoiles ci-dessous |
+
+## Problèmes trouvés → corrections
+
+| # | Problème | Correction |
+|---|---|---|
+| 1 | Le lien du logo « ChampaShop » faisait 144 × **34 px** : sous la cible de 44 px demandée par le sujet, sur toutes les pages | `min-height: 44px` et `inline-flex` sur `.logo` (`app/layouts/default.vue`). Mesure après correction : plus aucune cible de moins de 44 px sur les 6 pages, en clair et en sombre |
+| 2 | Test e2e du formulaire de coordonnées instable : `getByLabel(/^Nom/)` visait encore « Nom d'utilisateur » de la page de connexion pendant la transition vers `/commande` | Défaut du **test**, pas de l'application : on attend le titre de l'étape avant de remplir (`tests/e2e/checkout.spec.ts`). Noté car il montre qu'un changement d'URL ne signifie pas que la page est prête |
+
+Honnêteté : l'audit automatique n'a trouvé qu'**un seul** défaut réel de l'application (n°1). Les formulaires, les étapes du tunnel et le lien d'évitement avaient déjà été corrigés pendant les revues des PR #65, #67, #68 et #71 (`role="group"`, `aria-current="step"`, focus sur le titre). Le parcours à la main et NVDA, une fois faits, trouveront probablement davantage : le tableau sera à compléter.
+
+## Limites connues
+
+- **Étoiles de notation** : l'étoile pleine (≈ 3,1:1) et surtout l'étoile vide (≈ 1,5:1 en clair, ≈ 1,7:1 en sombre) sont peu contrastées. Elles sont masquées aux technologies d'assistance (`aria-hidden`) et la note est répétée en texte (« 4,2/5 » et « Note : 4,2 sur 5 »), donc l'information n'est pas perdue ; mais un utilisateur malvoyant ne distingue pas bien les étoiles vides. Pas corrigé : à décider avec l'équipe (changer la couleur de `.rating__empty`).
+- **Stock** : la quantité maximale vient de la page chargée ; elle est revérifiée au moment de commander (voir la PR #73), pas pendant la saisie.
+- Aucun test automatique de contraste n'est lancé en CI.
+
+## À faire avant la release
+
+- [ ] Parcours clavier à la main : accueil, catalogue (recherche, filtres, pagination), fiche produit (galerie, avis, histogramme), panier, comparateur, tunnel complet ; noter ordre de tabulation et focus visible
+- [ ] Test NVDA : annonce des étapes du tunnel, erreurs de formulaire, message de fusion du panier, graphique d'avis, « Comparateur plein »
+- [ ] Compléter le tableau des problèmes avec ce qui est trouvé, avec la PR ou le commit de chaque correction
+- [ ] Matériel et logiciels utilisés (navigateur, version de NVDA) : à renseigner ici une fois les tests faits
