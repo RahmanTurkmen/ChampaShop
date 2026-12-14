@@ -1,11 +1,12 @@
 /**
  * Logique pure du panier (F3) : format du cookie et règles de quantité.
- * Fusion du panier visiteur avec celui du compte à la connexion (F9a).
+ * Fusion du panier visiteur avec celui du compte à la connexion (F9a), et sa préparation à
+ * partir de la réponse de l'API (F9b).
  *
  * Le cookie est limité à ~4 Ko : on n'y stocke que { id, qty } par ligne
  * (≈ 20 octets par produit). Titre, prix, catégorie et stock sont rechargés depuis l'API.
  */
-import type { Product } from '~/types/dummyjson'
+import type { Product, UserCartsResponse } from '~/types/dummyjson'
 import type { CartLine } from './promotions'
 import { isValidId } from './ids'
 import { toCents } from './money'
@@ -215,4 +216,67 @@ export function describeMerge(
     )
   }
   return { added, adjusted, message: parts.length > 0 ? parts.join(' ') : null }
+}
+
+/**
+ * Lignes du panier du compte à partir de GET /carts/user/{id} (F9b).
+ * Un compte peut avoir plusieurs paniers : tous sont lus, et un produit présent plusieurs fois
+ * garde sa plus grande quantité (même règle que `mergeCarts`). La réponse vient d'une API
+ * externe : les lignes sans identifiant ou sans quantité entière > 0 sont ignorées.
+ */
+export function accountCartLines(response: UserCartsResponse): CookieCartLine[] {
+  const carts = Array.isArray(response.carts) ? response.carts : []
+  const lines = carts.flatMap((cart) =>
+    (Array.isArray(cart.products) ? cart.products : []).map((product) => ({
+      id: product.id,
+      qty: product.quantity,
+    })),
+  )
+  return [...maxQuantityById(lines)].map(([id, qty]) => ({ id, qty }))
+}
+
+/**
+ * Identifiants dont il faut charger la catégorie et le stock avant la fusion (F9b) : tous les
+ * produits des deux paniers, sauf ceux déjà connus. Sans doublon, produits du visiteur d'abord.
+ */
+export function productIdsToLoad(
+  guest: CookieCartLine[],
+  account: CookieCartLine[],
+  known: Record<number, CartProduct>,
+): number[] {
+  const ids = new Set([...maxQuantityById(guest).keys(), ...maxQuantityById(account).keys()])
+  return [...ids].filter((id) => !known[id])
+}
+
+export interface LoginMerge {
+  lines: CookieCartLine[]
+  summary: MergeSummary
+}
+
+/**
+ * Prépare la fusion faite à la connexion (F9b), ou renvoie `null` s'il ne faut pas fusionner.
+ *
+ * - `missingIds` : produits disparus de l'API (404). Ils sont retirés des deux paniers avant
+ *   la fusion : ignorés sans casser les autres, et sans fausse annonce de « produit retiré ».
+ * - Tout autre produit sans détails (échec réseau) : stock inconnu, donc `null`. L'appelant garde
+ *   alors le panier du visiteur tel quel, sinon `mergeCarts` écarterait ces articles.
+ */
+export function prepareLoginMerge(
+  guest: CookieCartLine[],
+  account: CookieCartLine[],
+  products: Record<number, CartProduct>,
+  missingIds: ReadonlySet<number>,
+): LoginMerge | null {
+  const guestLines = guest.filter((line) => !missingIds.has(line.id))
+  const accountLines = account.filter((line) => !missingIds.has(line.id))
+
+  const stockById: Record<number, number> = {}
+  for (const id of productIdsToLoad(guestLines, accountLines, {})) {
+    const product = products[id]
+    if (!product) return null
+    stockById[id] = product.stock
+  }
+
+  const lines = mergeCarts(guestLines, accountLines, stockById)
+  return { lines, summary: describeMerge(guestLines, accountLines, lines) }
 }
