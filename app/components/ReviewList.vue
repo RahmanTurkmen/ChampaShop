@@ -7,10 +7,10 @@ import {
   computeRatingDistribution,
   filterReviews,
   formatReviewDate,
+  isRating,
   isReviewSort,
   sortReviews,
   toggleRating,
-  type Rating,
   type RatingDistribution,
   type ReviewQuery,
 } from '~/utils/reviews'
@@ -28,9 +28,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [query: ReviewQuery]
 }>()
-
-/** De 5 étoiles à 1, comme sur la plupart des boutiques */
-const FILTER_RATINGS: readonly Rating[] = [5, 4, 3, 2, 1]
 
 type KeyedReview = PublicReview & { key: string }
 
@@ -53,6 +50,11 @@ const average = computed<number>(() => averageRating(props.reviews))
 const distribution = computed<RatingDistribution>(() => computeRatingDistribution(props.reviews))
 const isFiltered = computed<boolean>(() => props.query.ratings.length > 0)
 
+/** Identifiants uniques par instance (`useId()` : même valeur côté serveur et après hydratation) */
+const uid = useId()
+const titleId = `${uid}-title`
+const sortId = `${uid}-sort`
+
 function plural(count: number, word: string): string {
   return `${count} ${word}${count > 1 ? 's' : ''}`
 }
@@ -74,7 +76,9 @@ function onSortChange(event: Event): void {
   if (isReviewSort(value)) emit('update', { ...props.query, sort: value })
 }
 
-function onRatingToggle(rating: Rating): void {
+/** Clic sur une barre de l'histogramme : même état que l'URL (`avis_notes`) */
+function onRatingToggle(rating: number): void {
+  if (!isRating(rating)) return
   emit('update', { ...props.query, ratings: toggleRating(props.query.ratings, rating) })
 }
 
@@ -84,8 +88,8 @@ function resetFilter(): void {
 </script>
 
 <template>
-  <section class="reviews" aria-labelledby="reviews-title">
-    <h2 id="reviews-title">Avis clients</h2>
+  <section class="reviews" :aria-labelledby="titleId">
+    <h2 :id="titleId">Avis clients</h2>
 
     <p v-if="reviews.length === 0" class="muted">Aucun avis pour le moment.</p>
 
@@ -96,43 +100,34 @@ function resetFilter(): void {
       </p>
 
       <div class="reviews__controls card">
-        <div class="field">
-          <label for="reviews-sort">Trier les avis</label>
-          <select id="reviews-sort" class="select" :value="query.sort" @change="onSortChange">
-            <!-- `selected` : le tri d'un lien partagé est déjà affiché dans le HTML serveur -->
-            <option
-              v-for="sort in REVIEW_SORTS"
-              :key="sort"
-              :value="sort"
-              :selected="sort === query.sort"
-            >
-              {{ REVIEW_SORT_LABELS[sort] }}
-            </option>
-          </select>
-        </div>
+        <!-- Le filtre par note passe par les barres de l'histogramme (boutons aria-pressed) -->
+        <ReviewHistogram
+          :distribution="distribution"
+          :selected="query.ratings"
+          @toggle="onRatingToggle"
+        />
 
-        <fieldset class="reviews__filter">
-          <legend>Filtrer par note</legend>
-          <div class="reviews__ratings">
-            <div v-for="rating in FILTER_RATINGS" :key="rating" class="reviews__rating">
-              <input
-                :id="`reviews-rating-${rating}`"
-                type="checkbox"
-                :value="rating"
-                :checked="query.ratings.includes(rating)"
-                @change="onRatingToggle(rating)"
+        <div class="reviews__actions">
+          <div class="field">
+            <label :for="sortId">Trier les avis</label>
+            <select :id="sortId" class="select" :value="query.sort" @change="onSortChange">
+              <!-- `selected` : le tri d'un lien partagé est déjà affiché dans le HTML serveur -->
+              <option
+                v-for="sort in REVIEW_SORTS"
+                :key="sort"
+                :value="sort"
+                :selected="sort === query.sort"
               >
-              <label :for="`reviews-rating-${rating}`">
-                {{ plural(rating, 'étoile') }}
-                <span class="muted">({{ distribution[rating].count }})</span>
-              </label>
-            </div>
+                {{ REVIEW_SORT_LABELS[sort] }}
+              </option>
+            </select>
           </div>
+
           <!-- Jamais désactivé : un bouton qui se désactive sous le focus clavier ferait perdre le focus -->
           <button type="button" class="btn btn--secondary" @click="resetFilter">
-            Réinitialiser
+            Réinitialiser le filtre
           </button>
-        </fieldset>
+        </div>
       </div>
 
       <p class="reviews__status" role="status" aria-live="polite">{{ filterStatus }}</p>
@@ -166,45 +161,16 @@ function resetFilter(): void {
 .reviews__controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 16px 32px;
   padding: 16px;
 }
 
-.reviews__filter {
+.reviews__actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-
-.reviews__filter legend {
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: 4px;
-  padding: 0;
-}
-
-.reviews__ratings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-
-.reviews__rating {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.reviews__rating input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .reviews__status {
