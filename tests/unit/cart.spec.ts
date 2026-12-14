@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import type { ApiCart, UserCartsResponse } from '../../app/types/dummyjson'
 import {
   MAX_CART_LINES,
+  accountCartLines,
   checkQuantity,
   countItems,
   describeMerge,
   mergeCarts,
   parseCartCookie,
+  prepareLoginMerge,
+  productIdsToLoad,
   toPromotionLines,
   upsertLine,
+  type CartProduct,
   type CookieCartLine,
 } from '../../app/utils/cart'
 
@@ -307,5 +312,171 @@ describe('describeMerge', () => {
     const account = Array.from({ length: 30 }, (_, index) => ({ id: index + 101, qty: 1 }))
     const stock = Object.fromEntries([...guest, ...account].map((line) => [line.id, 5]))
     expect(summaryOf(guest, account, stock)).toMatchObject({ added: 20, adjusted: 10 })
+  })
+})
+
+/** Panier DummyJSON minimal : seuls `id` et `quantity` comptent pour la fusion */
+function apiCart(id: number, ...lines: [productId: number, quantity: number][]): ApiCart {
+  return {
+    id,
+    userId: 1,
+    total: 0,
+    discountedTotal: 0,
+    totalProducts: lines.length,
+    totalQuantity: lines.reduce((total, [, quantity]) => total + quantity, 0),
+    products: lines.map(([productId, quantity]) => ({
+      id: productId,
+      title: `Produit ${productId}`,
+      price: 10,
+      quantity,
+      total: 10 * quantity,
+      discountPercentage: 0,
+      discountedTotal: 10 * quantity,
+      thumbnail: '',
+    })),
+  }
+}
+
+function userCarts(...carts: ApiCart[]): UserCartsResponse {
+  return { carts, total: carts.length, skip: 0, limit: carts.length }
+}
+
+function cartProduct(id: number, category: string, stock: number, price = 10): CartProduct {
+  return { id, title: `Produit ${id}`, price, category, stock, thumbnail: '' }
+}
+
+describe('accountCartLines', () => {
+  it('convertit le panier du compte en lignes du cookie (id, qty)', () => {
+    expect(accountCartLines(userCarts(apiCart(1, [A, 3], [C, 1])))).toEqual([
+      { id: A, qty: 3 },
+      { id: C, qty: 1 },
+    ])
+  })
+
+  it('compte sans panier (carts: []) : aucune ligne', () => {
+    expect(accountCartLines(userCarts())).toEqual([])
+  })
+
+  it('lit tous les paniers du compte ; un produit en double garde sa plus grande quantité', () => {
+    const response = userCarts(apiCart(1, [A, 2], [B, 1]), apiCart(2, [A, 5], [C, 1]))
+    expect(accountCartLines(response)).toEqual([
+      { id: A, qty: 5 },
+      { id: B, qty: 1 },
+      { id: C, qty: 1 },
+    ])
+  })
+
+  it('ignore les lignes invalides et une réponse mal formée, sans planter', () => {
+    const response = userCarts(apiCart(1, [A, 0], [B, -2], [C, 1.5], [0, 1], [4, 2]))
+    expect(accountCartLines(response)).toEqual([{ id: 4, qty: 2 }])
+    expect(accountCartLines({} as UserCartsResponse)).toEqual([])
+    const withoutProducts = { carts: [{ id: 1 }] } as unknown as UserCartsResponse
+    expect(accountCartLines(withoutProducts)).toEqual([])
+  })
+})
+
+describe('productIdsToLoad', () => {
+  it('renvoie les produits des deux paniers, sans doublon, visiteur d’abord', () => {
+    const guest = [
+      { id: B, qty: 1 },
+      { id: A, qty: 2 },
+    ]
+    const account = [
+      { id: A, qty: 3 },
+      { id: C, qty: 1 },
+    ]
+    expect(productIdsToLoad(guest, account, {})).toEqual([B, A, C])
+  })
+
+  it('ne recharge pas les produits déjà connus', () => {
+    const guest = [{ id: A, qty: 2 }]
+    const account = [
+      { id: A, qty: 3 },
+      { id: C, qty: 1 },
+    ]
+    expect(productIdsToLoad(guest, account, { [A]: cartProduct(A, 'beauty', 10) })).toEqual([C])
+  })
+
+  it('ignore les lignes invalides et renvoie [] si tout est connu', () => {
+    expect(productIdsToLoad([{ id: 0, qty: 1 }], [{ id: A, qty: 0 }], {})).toEqual([])
+    const known = { [A]: cartProduct(A, 'beauty', 1) }
+    expect(productIdsToLoad([{ id: A, qty: 1 }], [], known)).toEqual([])
+  })
+})
+
+describe('prepareLoginMerge', () => {
+  const guest = [
+    { id: A, qty: 2 },
+    { id: B, qty: 1 },
+  ]
+  const account = [
+    { id: A, qty: 3 },
+    { id: C, qty: 1 },
+  ]
+  const products = {
+    [A]: cartProduct(A, 'beauty', 10, 20),
+    [B]: cartProduct(B, 'groceries', 10, 5),
+    [C]: cartProduct(C, 'furniture', 10, 100),
+  }
+
+  /** Produits connus, sauf `id` (non chargé : 404 ou échec réseau) */
+  function productsWithout(id: number): Record<number, CartProduct> {
+    return Object.fromEntries(Object.entries(products).filter(([key]) => Number(key) !== id))
+  }
+
+  it('scénario du sujet : A×3, B×1, C×1, et C a sa catégorie pour les promotions', () => {
+    const merge = prepareLoginMerge(guest, account, products, new Set())
+    expect(merge?.lines).toEqual([
+      { id: A, qty: 3 },
+      { id: B, qty: 1 },
+      { id: C, qty: 1 },
+    ])
+    expect(merge?.summary.message).toBe(
+      '2 articles de votre compte ont été ajoutés à votre panier.',
+    )
+    expect(toPromotionLines(merge?.lines ?? [], products)).toEqual([
+      { productId: A, category: 'beauty', unitPriceCents: 2000, quantity: 3 },
+      { productId: B, category: 'groceries', unitPriceCents: 500, quantity: 1 },
+      { productId: C, category: 'furniture', unitPriceCents: 10000, quantity: 1 },
+    ])
+  })
+
+  it('plafonne au stock chargé', () => {
+    const lowStock = { ...products, [A]: cartProduct(A, 'beauty', 2, 20) }
+    const merge = prepareLoginMerge(guest, account, lowStock, new Set())
+    expect(merge?.lines).toContainEqual({ id: A, qty: 2 })
+    expect(merge?.summary.adjusted).toBe(1)
+  })
+
+  it('produit du compte disparu de l’API (404) : ignoré sans casser les autres ni annoncer de retrait', () => {
+    const merge = prepareLoginMerge(guest, account, productsWithout(C), new Set([C]))
+    expect(merge?.lines).toEqual([
+      { id: A, qty: 3 },
+      { id: B, qty: 1 },
+    ])
+    expect(merge?.summary).toEqual({
+      added: 1,
+      adjusted: 0,
+      message: '1 article de votre compte a été ajouté à votre panier.',
+    })
+  })
+
+  it('stock inconnu après un échec réseau : null, le panier du visiteur est gardé', () => {
+    expect(prepareLoginMerge(guest, account, productsWithout(B), new Set())).toBeNull()
+    expect(prepareLoginMerge(guest, account, productsWithout(C), new Set())).toBeNull()
+  })
+
+  it('compte qui n’apporte rien de nouveau : panier inchangé et aucun message', () => {
+    const merge = prepareLoginMerge(guest, [{ id: A, qty: 1 }], products, new Set())
+    expect(merge?.lines).toEqual(guest)
+    expect(merge?.summary.message).toBeNull()
+  })
+
+  it('ne modifie pas les paniers reçus', () => {
+    const guestCopy = guest.map((line) => Object.freeze({ ...line }))
+    const accountCopy = account.map((line) => Object.freeze({ ...line }))
+    prepareLoginMerge(Object.freeze(guestCopy), Object.freeze(accountCopy), products, new Set([C]))
+    expect(guestCopy).toEqual(guest)
+    expect(accountCopy).toEqual(account)
   })
 })

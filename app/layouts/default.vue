@@ -9,6 +9,23 @@ const cartLabel = computed<string>(() => {
   const count = cart.itemCount
   return count === 0 ? 'Panier vide' : `Panier : ${count} article${count > 1 ? 's' : ''}`
 })
+
+/** Région vide (sans bordure) tant qu'il n'y a pas de message de fusion */
+const mergeNoticeClass = computed<string[]>(() => {
+  const notice = cart.mergeNotice
+  if (!notice) return []
+  return ['alert', notice.error ? 'alert--error' : 'alert--info']
+})
+
+/**
+ * Le bouton cliqué disparaît avec le message : le focus suit le pattern de CompareBar.vue et
+ * RecentlyViewed.vue (retour au contenu principal) pour ne pas retomber sur `<body>`.
+ */
+async function dismissMergeNotice(): Promise<void> {
+  cart.dismissMergeNotice()
+  await nextTick()
+  document.getElementById('contenu')?.focus()
+}
 </script>
 
 <template>
@@ -40,6 +57,24 @@ const cartLabel = computed<string>(() => {
     </header>
 
     <main id="contenu" class="container main" tabindex="-1">
+      <!--
+        Résultat de la fusion du panier à la connexion (F9b). Dans le layout : la région existe
+        déjà quand le message arrive (sinon il ne serait pas lu) et reste visible après la
+        redirection qui suit la connexion.
+      -->
+      <div class="merge-notice" :class="{ 'merge-notice--visible': cart.mergeNotice }">
+        <p role="status" aria-live="polite" :class="mergeNoticeClass">
+          {{ cart.mergeNotice?.message }}
+        </p>
+        <button
+          v-if="cart.mergeNotice"
+          type="button"
+          class="btn btn--secondary"
+          @click="dismissMergeNotice"
+        >
+          Fermer le message
+        </button>
+      </div>
       <slot />
     </main>
 
@@ -146,6 +181,22 @@ const cartLabel = computed<string>(() => {
 
 .main:focus {
   outline: none;
+}
+
+.merge-notice p {
+  margin: 0;
+}
+
+.merge-notice--visible {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.merge-notice--visible p {
+  flex: 1 1 280px;
 }
 
 .footer {
