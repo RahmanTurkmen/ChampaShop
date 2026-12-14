@@ -52,6 +52,9 @@ async function goTo(target: CheckoutStepId, replace = false): Promise<void> {
   await navigateTo({ path: '/commande', query: { etape: String(target) } }, { replace })
 }
 
+// Étape 3 : « Continuer » soumet le formulaire de coordonnées (attribut `form`), qui valide avant
+const shippingFormId = useId()
+
 // Une URL non autorisée (rechargement, lien copié) est corrigée sans erreur
 watchEffect(() => {
   if (progress.value.hasItems && String(step.value) !== route.query.etape)
@@ -104,7 +107,7 @@ watch(step, async () => {
       <p v-else class="alert alert--info">Connexion requise pour continuer.</p>
     </section>
 
-    <CheckoutStepCustomer v-else-if="step === 3" />
+    <CheckoutStepCustomer v-else-if="step === 3" :form-id="shippingFormId" @done="goTo(4)" />
     <CheckoutStepDelivery v-else-if="step === 4" />
     <CheckoutStepConfirmation v-else />
 
@@ -117,8 +120,9 @@ watch(step, async () => {
       >
         Retour
       </button>
+      <button v-if="step === 3" type="submit" class="btn" :form="shippingFormId">Continuer</button>
       <button
-        v-if="step < 5"
+        v-else-if="step < 5"
         type="button"
         class="btn"
         :disabled="!canContinue"

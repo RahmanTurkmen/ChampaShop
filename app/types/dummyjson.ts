@@ -132,6 +132,13 @@ export interface Category {
   url: string
 }
 
+/** Adresse d'un utilisateur DummyJSON (champs utilisés pour pré-remplir les coordonnées) */
+export interface UserAddress {
+  address: string
+  city: string
+  postalCode: string
+}
+
 /** Utilisateur renvoyé par GET /auth/me (champs utilisés par l'application) */
 export interface User {
   id: number
@@ -143,6 +150,7 @@ export interface User {
   image: string
   phone?: string
   age?: number
+  address?: UserAddress
 }
 
 export interface AuthTokens {
