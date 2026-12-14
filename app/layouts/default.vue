@@ -16,6 +16,16 @@ const mergeNoticeClass = computed<string[]>(() => {
   if (!notice) return []
   return ['alert', notice.error ? 'alert--error' : 'alert--info']
 })
+
+/**
+ * Le bouton cliqué disparaît avec le message : le focus suit le pattern de CompareBar.vue et
+ * RecentlyViewed.vue (retour au contenu principal) pour ne pas retomber sur `<body>`.
+ */
+async function dismissMergeNotice(): Promise<void> {
+  cart.dismissMergeNotice()
+  await nextTick()
+  document.getElementById('contenu')?.focus()
+}
 </script>
 
 <template>
@@ -60,7 +70,7 @@ const mergeNoticeClass = computed<string[]>(() => {
           v-if="cart.mergeNotice"
           type="button"
           class="btn btn--secondary"
-          @click="cart.dismissMergeNotice()"
+          @click="dismissMergeNotice"
         >
           Fermer le message
         </button>
