@@ -25,13 +25,15 @@ if (!Number.isInteger(productId) || productId <= 0) {
 }
 
 /**
- * Démo en développement (NUXT_PUBLIC_REVIEWS_FIXTURES=true) : les avis du produit sont remplacés
- * par le jeu de 52 avis des tests. Import dynamique : ce fichier n'est chargé que si la démo
- * est active.
- * Les e-mails du jeu de test passent eux aussi par `toPublicReview`.
+ * Démo, en développement seulement (`npm run dev` avec NUXT_PUBLIC_REVIEWS_FIXTURES=true) : les
+ * avis du produit sont remplacés par le jeu de 52 avis des tests, dont les e-mails passent eux
+ * aussi par `toPublicReview`.
+ * `import.meta.dev` vaut `false` au build : Vite retire alors la branche et l'`import()`, et le
+ * jeu de test n'est jamais copié dans les fichiers publics de production (sinon il le serait,
+ * même avec la démo désactivée).
  */
 async function withFixtureReviews(loaded: PublicProduct): Promise<PublicProduct> {
-  if (!reviewsFixtures) return loaded
+  if (!import.meta.dev || !reviewsFixtures) return loaded
   const { default: fixtures } = await import('~~/tests/fixtures/reviews.json')
   return { ...loaded, reviews: fixtures.map(toPublicReview) }
 }
