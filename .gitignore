@@ -28,3 +28,7 @@ coverage
 .vitest
 
 .vercel
+
+# Playwright (tests e2e)
+playwright-report/
+test-results/
