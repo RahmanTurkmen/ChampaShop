@@ -99,12 +99,21 @@ describe('validateShipping : champs vides', () => {
 })
 
 describe('validateShipping : code postal', () => {
-  it.each(['7500', '750021', '75A02', 'ABCDE', '75 002', '75-002', '7500２'])(
+  it.each(['7500', '750021', '75A02', 'ABCDE', '75-002', '7500２'])(
     'refuse « %s »',
     (postalCode) => {
       expect(errorsFor({ ...valid, postalCode })).toEqual({ postalCode: M.postalCodeInvalid })
     },
   )
+
+  it.each([
+    ['51 100', '51100'],
+    [' 75 002 ', '75002'],
+    ['75\u00a0002', '75002'],
+  ])('accepte « %s » et retire les espaces : %s', (postalCode, normalized) => {
+    const result = validateShipping({ ...valid, postalCode })
+    expect(result).toEqual({ success: true, data: { ...valid, phone: '0612345678', postalCode: normalized } })
+  })
 
   it('accepte un code commençant par 0 (01000, 06000)', () => {
     expect(validateShipping({ ...valid, postalCode: '01000' }).success).toBe(true)
@@ -119,6 +128,8 @@ describe('validateShipping : téléphone', () => {
     ['0612345678', '0612345678'],
     ['01 23.45 67 89', '0123456789'],
     ['+33 6 12 34 56 78', '0612345678'],
+    ['0033 6 12 34 56 78', '0612345678'],
+    ['00 33 6 12 34 56 78', '0612345678'],
   ])('accepte « %s » et le normalise en %s', (phone, normalized) => {
     const result = validateShipping({ ...valid, phone })
     expect(result).toEqual({ success: true, data: { ...valid, phone: normalized } })
@@ -136,9 +147,10 @@ describe('validateShipping : téléphone', () => {
     expect(errorsFor({ ...valid, phone })).toEqual({ phone: M.phoneInvalid })
   })
 
-  it('normalizePhone retire espaces et points, et remplace +33 par 0', () => {
+  it('normalizePhone retire espaces et points, et remplace +33 et 0033 par 0', () => {
     expect(normalizePhone(' 06 12.34 56 78 ')).toBe('0612345678')
     expect(normalizePhone('+33612345678')).toBe('0612345678')
+    expect(normalizePhone('0033612345678')).toBe('0612345678')
   })
 })
 

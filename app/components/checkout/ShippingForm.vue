@@ -66,6 +66,7 @@ function focusField(field: ShippingField): void {
       v-if="errorList.length > 0"
       ref="summary"
       class="alert alert--error shipping__summary"
+      role="group"
       tabindex="-1"
       :aria-labelledby="summaryTitleId"
     >
@@ -132,7 +133,6 @@ function focusField(field: ShippingField): void {
           name="postalCode"
           inputmode="numeric"
           autocomplete="postal-code"
-          maxlength="5"
           required
           :aria-invalid="errors.postalCode ? 'true' : undefined"
           :aria-describedby="describedBy('postalCode')"

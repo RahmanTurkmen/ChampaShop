@@ -58,11 +58,11 @@ function collapseSpaces(value: string): string {
 
 /**
  * Téléphone français : espaces et points tolérés, puis normalisé en 10 chiffres
- * (« 06 12.34 56 78 » → « 0612345678 »). L'indicatif « +33 » est accepté et remplacé par 0.
+ * (« 06 12.34 56 78 » → « 0612345678 »). Les indicatifs « +33 » et « 0033 » sont acceptés et remplacés par 0.
  */
 export function normalizePhone(value: string): string {
   const compact = value.replace(/[\s.]/g, '')
-  return compact.startsWith('+33') ? `0${compact.slice(3)}` : compact
+  return compact.replace(/^(\+|00)33/, '0')
 }
 
 /** Chaîne obligatoire : absente, non textuelle ou vide après nettoyage → `required` */
@@ -87,7 +87,8 @@ const shippingSchema = z.object({
   address: boundedText(SHIPPING_MESSAGES.addressRequired).pipe(
     z.string().min(5, { error: SHIPPING_MESSAGES.addressTooShort }),
   ),
-  postalCode: requiredText(SHIPPING_MESSAGES.postalCodeRequired, (value) => value.trim()).pipe(
+  // Espaces tolérés comme pour le téléphone (« 51 100 » → « 51100 »)
+  postalCode: requiredText(SHIPPING_MESSAGES.postalCodeRequired, (value) => value.replace(/\s/g, '')).pipe(
     z.string().regex(/^\d{5}$/, { error: SHIPPING_MESSAGES.postalCodeInvalid }),
   ),
   city: boundedText(SHIPPING_MESSAGES.cityRequired).pipe(
