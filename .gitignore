@@ -28,3 +28,6 @@ coverage
 .vitest
 
 .vercel
+
+# Lighthouse CI
+.lighthouseci
