@@ -6,6 +6,7 @@ import type {
   ProductsResponse,
   PublicProduct,
   RecentlyViewedProduct,
+  UserCartsResponse,
 } from '~/types/dummyjson'
 import { COMPARE_THUMBNAIL_FIELDS, PRODUCT_SUMMARY_FIELDS, RECENTLY_VIEWED_FIELDS } from '~/types/dummyjson'
 import {
@@ -36,6 +37,8 @@ export interface ProductsApi {
   getCartProduct: (id: number, signal?: AbortSignal) => Promise<CartProduct>
   getCompareThumbnail: (id: number, signal?: AbortSignal) => Promise<CompareThumbnail>
   getRecentlyViewedProduct: (id: number, signal?: AbortSignal) => Promise<RecentlyViewedProduct>
+  /** Paniers enregistrés d'un compte (F9b) : sans catégorie ni stock, voir `ApiCartProduct` */
+  getUserCart: (userId: number, signal?: AbortSignal) => Promise<UserCartsResponse>
 }
 
 /**
@@ -124,5 +127,6 @@ export function useProductsApi(): ProductsApi {
       get<CompareThumbnail>(`/products/${id}`, { select: COMPARE_THUMBNAIL_FIELDS.join(',') }, signal),
     getRecentlyViewedProduct: (id, signal) =>
       get<RecentlyViewedProduct>(`/products/${id}`, { select: RECENTLY_VIEWED_FIELDS.join(',') }, signal),
+    getUserCart: (userId, signal) => get<UserCartsResponse>(`/carts/user/${userId}`, {}, signal),
   }
 }
