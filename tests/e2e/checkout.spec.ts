@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { gotoHydrated } from './helpers'
 
 /**
  * Parcours complet « invité → connexion → fusion du panier → commande » (T3), sur le build de
@@ -38,7 +39,7 @@ const ACCOUNT_CARTS = {
 }
 
 async function addToCart(page: Page, product: { id: number }, times: number): Promise<void> {
-  await page.goto(`/produits/${product.id}`)
+  await gotoHydrated(page, `/produits/${product.id}`)
   const button = page.getByRole('button', { name: 'Ajouter au panier' })
   await expect(button).toBeEnabled()
   for (let i = 0; i < times; i++) await button.click()
@@ -75,7 +76,7 @@ test('invité → connexion → fusion du panier → commande confirmée, au cla
   await addToCart(page, B, 1)
 
   // 2. /commande renvoie vers la connexion, avec le retour prévu
-  await page.goto('/commande')
+  await gotoHydrated(page, '/commande')
   await expect(page).toHaveURL(/\/connexion\?redirect=\/commande$/)
 
   // 3. Connexion : on revient dans le tunnel
@@ -149,7 +150,7 @@ test('identifiants invalides : le message d’erreur est annoncé', async ({ pag
   await page.route('**/auth/login', (route) =>
     route.fulfill({ status: 400, json: { message: 'Invalid credentials' } }),
   )
-  await page.goto('/connexion')
+  await gotoHydrated(page, '/connexion')
   await logIn(page, 'mauvais-mot-de-passe')
   const alert = page.getByRole('alert')
   await expect(alert).toBeVisible()
@@ -180,7 +181,7 @@ test("échec de l'envoi : le focus reste sur « Réessayer », au clavier", asyn
       ? route.abort()
       : route.fulfill({ json: { id: ORDER_ID, userId: 1, totalProducts: 1, totalQuantity: 1 } })
   })
-  await page.goto('/connexion?redirect=/commande')
+  await gotoHydrated(page, '/connexion?redirect=/commande')
   await logIn(page)
   // Les coordonnées ne sont qu'en mémoire : l'étape 5 s'atteint en passant par les précédentes
   const next = page.getByRole('button', { name: 'Continuer' })
@@ -231,7 +232,7 @@ test('coordonnées vides : récapitulatif des erreurs avec le focus', async ({
   await page.route('**/carts/user/*', (route) =>
     route.fulfill({ json: { ...ACCOUNT_CARTS, carts: [] } }),
   )
-  await page.goto('/connexion?redirect=/commande?etape=3')
+  await gotoHydrated(page, '/connexion?redirect=/commande?etape=3')
   await logIn(page)
   await expect(page).toHaveURL(/\/commande\?etape=3$/)
   // L'URL change avant que la page du tunnel soit affichée : on attend son titre avant de remplir

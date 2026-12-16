@@ -67,6 +67,7 @@ npm run test:e2e
 - `playwright.config.ts` : un seul navigateur (CI plus rapide), serveur lancé par `webServer` (`node .output/server/index.mjs` sur le port 3100, ou `E2E_PORT`), traces et captures conservées seulement à l'échec. En local, un serveur déjà lancé sur ce port est réutilisé ; en CI, le serveur est toujours neuf.
 - Il faut refaire `npm run build` après chaque modification du code : les tests ne voient pas les changements autrement.
 - Les tests ont besoin d'Internet : le serveur Nuxt appelle l'API DummyJSON pendant le rendu. **`page.route()` ne peut intercepter que les requêtes du navigateur**, pas celles du serveur Nuxt : c'est pourquoi la fusion du panier à la connexion est faite côté navigateur (issue #45).
+- Les tests ouvrent les pages avec `gotoHydrated()` (`tests/e2e/helpers.ts`) : le HTML du serveur est visible avant que Vue soit hydraté, et agir à ce moment-là (envoyer un formulaire, cliquer) donne un résultat qui dépend de la vitesse de la machine. Sans cette attente, deux tests échouaient au premier lancement.
 - En CI, le navigateur est mis en cache et, en cas d'échec, le rapport (`playwright-report/`) est publié en artefact du job.
 - Le job `e2e` n'est pas encore une vérification obligatoire des branches protégées : cette décision est prise en fin de semaine 3, après le test du parcours complet (T3).
 
