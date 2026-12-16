@@ -9,7 +9,7 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
     },
     {
       "page": "Catalogue",
@@ -17,7 +17,7 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
     },
     {
       "page": "Fiche produit (avis et histogramme)",
@@ -25,7 +25,7 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
     },
     {
       "page": "Comparateur",
@@ -33,7 +33,7 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
     },
     {
       "page": "Panier (invité)",
@@ -41,7 +41,7 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
     },
     {
       "page": "Connexion (tunnel, invité)",
@@ -49,7 +49,55 @@
       "mode": "navigation",
       "score": 100,
       "failed": [],
-      "date": "2026-12-16T16:04:29.301Z"
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 1 : panier",
+      "file": "07-commande-1-panier.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 2 : connexion",
+      "file": "08-commande-2-connexion.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 3 : coordonnées",
+      "file": "09-commande-3-coordonnees.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 4 : livraison et paiement",
+      "file": "10-commande-4-livraison-paiement.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 5 : confirmation (avant envoi)",
+      "file": "11-commande-5-confirmation.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 5 : commande confirmée",
+      "file": "12-commande-confirmee.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
     }
   ]
 }

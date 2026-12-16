@@ -9,6 +9,8 @@
 //   LH_USERNAME / LH_PASSWORD   compte de démo DummyJSON. Sans elles, seules les pages
 //                 publiques sont mesurées : les étapes de /commande demandent une session.
 import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
 import { generateReport, startFlow } from 'lighthouse'
@@ -87,59 +89,112 @@ await navigate('04-comparateur', 'Comparateur', '/comparer?ids=1,2,3')
 await navigate('05-panier', 'Panier (invité)', '/panier')
 await navigate('06-connexion', 'Connexion (tunnel, invité)', '/connexion?redirect=/commande')
 
+/**
+ * Saisie et clics sans passer par les coordonnées de la souris : en mobile, la barre du
+ * comparateur (collée en bas de l'écran) peut recouvrir un champ ou le bouton « Continuer ».
+ */
+async function fill(selector, value) {
+  const input = await page.$(selector)
+  if (!input) throw new Error(`Champ introuvable : ${selector}`)
+  await input.focus()
+  await input.evaluate((element) => element.select())
+  await page.keyboard.type(value)
+}
+async function press(selector) {
+  const element = await page.$(selector)
+  if (!element) throw new Error(`Élément introuvable : ${selector}`)
+  await element.evaluate((target) => target.click())
+}
+
+/** En cas d'échec dans le tunnel : capture d'écran et messages affichés, pour comprendre. */
+async function diagnose(error) {
+  const shot = join(tmpdir(), 'champashop-lighthouse-echec.png')
+  await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined)
+  const state = await page
+    .evaluate(() => ({
+      url: location.href,
+      h1: document.querySelector('h1')?.textContent?.trim(),
+      messages: [...document.querySelectorAll('[role="alert"], [role="status"], .shipping__error')]
+        .map((element) => element.textContent?.trim())
+        .filter(Boolean),
+    }))
+    .catch(() => undefined)
+  console.error(`Échec dans le tunnel : ${error instanceof Error ? error.message : error}`)
+  console.error(JSON.stringify(state, null, 2))
+  console.error(`Capture d'écran : ${shot}`)
+}
+
+let tunnelFailed = false
 if (USERNAME && PASSWORD) {
-  // Connexion par le formulaire, comme un visiteur : retour automatique sur /commande
-  await page.type('#login-username', USERNAME)
-  await page.type('#login-password', PASSWORD)
-  await Promise.all([page.waitForNavigation(), page.click('.login__form button[type="submit"]')])
-  await page.waitForFunction(() => location.pathname === '/commande', { timeout: 20_000 })
+  try {
+    // Connexion par le formulaire, comme un visiteur : retour automatique sur /commande
+    await fill('#login-username', USERNAME)
+    await fill('#login-password', PASSWORD)
+    await press('.login__form button[type="submit"]')
+    await page.waitForFunction(() => location.pathname === '/commande', { timeout: 20_000 })
 
-  await navigate('07-commande-1-panier', 'Tunnel 1 : panier', '/commande?etape=1')
-  await navigate('08-commande-2-connexion', 'Tunnel 2 : connexion', '/commande?etape=2')
-  await navigate('09-commande-3-coordonnees', 'Tunnel 3 : coordonnées', '/commande?etape=3')
+    await navigate('07-commande-1-panier', 'Tunnel 1 : panier', '/commande?etape=1')
+    await navigate('08-commande-2-connexion', 'Tunnel 2 : connexion', '/commande?etape=2')
+    await navigate('09-commande-3-coordonnees', 'Tunnel 3 : coordonnées', '/commande?etape=3')
 
-  // Les étapes 4 et 5 ne sont pas accessibles par URL (données gardées en mémoire) :
-  // on les atteint en remplissant le tunnel, puis on mesure l'état de la page (mode snapshot).
-  // Le profil de démo DummyJSON a une adresse américaine et un téléphone au format +81, refusés
-  // par la validation française : on saisit des coordonnées valides, comme un visiteur.
-  const SHIPPING = {
-    name: 'Léa Dubois',
-    address: '12 rue de la Paix',
-    postalCode: '75002',
-    city: 'Paris',
-    phone: '06 12 34 56 78',
+    // Les étapes 4 et 5 ne sont pas accessibles par URL (données gardées en mémoire) :
+    // on les atteint en remplissant le tunnel, puis on mesure l'état de la page (mode snapshot).
+    // Le profil de démo DummyJSON a une adresse américaine et un téléphone au format +81, refusés
+    // par la validation française : on saisit des coordonnées valides, comme un visiteur.
+    const SHIPPING = {
+      name: 'Léa Dubois',
+      address: '12 rue de la Paix',
+      postalCode: '75002',
+      city: 'Paris',
+      phone: '06 12 34 56 78',
+    }
+    // Valeur écrite directement, suivie de l'événement « input » qu'écoute v-model : sur cette
+    // page, les frappes clavier simulées n'étaient pas toutes prises en compte en émulation mobile.
+    for (const [field, value] of Object.entries(SHIPPING)) {
+      const input = await page.$(`form input[name="${field}"]`)
+      if (!input) throw new Error(`Étape 3 : champ « ${field} » introuvable.`)
+      await input.evaluate((element, text) => {
+        element.value = text
+        element.dispatchEvent(new Event('input', { bubbles: true }))
+      }, value)
+    }
+    const typed = await page.$$eval('form input[name]', (inputs) =>
+      Object.fromEntries(inputs.map((input) => [input.name, input.value])),
+    )
+    for (const [field, value] of Object.entries(SHIPPING)) {
+      if (typed[field] !== value)
+        throw new Error(`Étape 3 : « ${field} » vaut « ${typed[field]} ».`)
+    }
+    await press('.checkout__nav button[type="submit"]')
+    await waitForHeading(page, 'Livraison')
+    await snapshot('10-commande-4-livraison-paiement', 'Tunnel 4 : livraison et paiement')
+
+    // Un moyen de paiement est choisi s'il n'y en a pas, puis « Continuer » soumet le formulaire
+    await page.$$eval('form.delivery input[type="radio"]', (radios) => {
+      if (radios.length === 0) throw new Error('Étape 4 : aucun moyen de paiement.')
+      if (!radios.some((radio) => radio.checked)) radios[0]?.click()
+    })
+    await press('.checkout__nav button[type="submit"]')
+    await waitForHeading(page, 'Confirmation')
+    await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation (avant envoi)')
+
+    // Envoi de la commande (POST /carts/add : DummyJSON la simule, rien n'est enregistré)
+    const [confirm] = await page.$$('xpath/.//button[contains(., "Confirmer la commande")]')
+    if (!confirm) throw new Error('Étape 5 : bouton « Confirmer la commande » introuvable.')
+    await confirm.evaluate((button) => button.click())
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('h2')].some((h) =>
+          /Commande n° .* confirmée/.test(h.textContent ?? ''),
+        ),
+      { timeout: 20_000 },
+    )
+    await snapshot('12-commande-confirmee', 'Tunnel 5 : commande confirmée')
+  } catch (error) {
+    // Les pages déjà mesurées sont quand même écrites ; le script sortira en erreur
+    tunnelFailed = true
+    await diagnose(error)
   }
-  for (const [field, value] of Object.entries(SHIPPING)) {
-    const input = await page.$(`form input[name="${field}"]`)
-    if (!input) throw new Error(`Étape 3 : champ « ${field} » introuvable.`)
-    await input.click({ count: 3 })
-    await input.type(value)
-  }
-  await page.click('.checkout__nav button[type="submit"]')
-  await waitForHeading(page, 'Livraison')
-  await snapshot('10-commande-4-livraison-paiement', 'Tunnel 4 : livraison et paiement')
-
-  // Un moyen de paiement est choisi s'il n'y en a pas, puis « Continuer » soumet le formulaire
-  if (!(await page.$('form.delivery'))) throw new Error('Étape 4 : formulaire introuvable.')
-  await page.$$eval('form.delivery input[type="radio"]', (radios) => {
-    if (!radios.some((radio) => radio.checked)) radios[0]?.click()
-  })
-  await page.click('.checkout__nav button[type="submit"]')
-  await waitForHeading(page, 'Confirmation')
-  await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation (avant envoi)')
-
-  // Envoi de la commande (POST /carts/add : DummyJSON la simule, rien n'est enregistré)
-  const [confirm] = await page.$$('xpath/.//button[contains(., "Confirmer la commande")]')
-  if (!confirm) throw new Error('Étape 5 : bouton « Confirmer la commande » introuvable.')
-  await confirm.click()
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll('h2')].some((h) =>
-        /Commande n° .* confirmée/.test(h.textContent ?? ''),
-      ),
-    { timeout: 20_000 },
-  )
-  await snapshot('12-commande-confirmee', 'Tunnel 5 : commande confirmée')
 } else {
   console.warn('LH_USERNAME / LH_PASSWORD absents : étapes connectées du tunnel non mesurées.')
 }
@@ -202,5 +257,9 @@ console.table(
 const below = measured.filter((entry) => entry.score < 95)
 if (below.length > 0) {
   console.error(`Sous 95 : ${below.map((entry) => entry.page).join(', ')}`)
+  process.exitCode = 1
+}
+if (tunnelFailed) {
+  console.error('Tunnel incomplet : voir le diagnostic plus haut.')
   process.exitCode = 1
 }
