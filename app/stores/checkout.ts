@@ -105,8 +105,11 @@ export const useCheckoutStore = defineStore('checkout', (): CheckoutStore => {
     submitting.value = true
     errors.value = []
     try {
-      const problems = findStockProblems(cart.lines, await freshProducts())
+      const fresh = await freshProducts()
+      const problems = findStockProblems(cart.lines, fresh)
       if (problems.length > 0) {
+        // La page panier doit afficher le stock à jour, sinon elle autoriserait encore la quantité refusée
+        cart.updateProducts(Object.values(fresh).filter((p): p is CartProduct => p !== undefined))
         errors.value = [
           ...problems.map(describeStockProblem),
           "Aucune commande n'a été passée : modifiez les quantités dans votre panier.",

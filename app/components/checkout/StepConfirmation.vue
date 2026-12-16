@@ -8,6 +8,11 @@ const checkout = useCheckoutStore()
 
 const confirmedTitle = ref<HTMLHeadingElement | null>(null)
 
+// useId() : aucun id en double si le composant était rendu deux fois
+const uid = useId()
+const confirmedTitleId = `${uid}-confirmed-title`
+const validateTitleId = `${uid}-validate-title`
+
 async function confirm(): Promise<void> {
   const ok = await checkout.submitOrder()
   if (ok) {
@@ -15,12 +20,13 @@ async function confirm(): Promise<void> {
     await nextTick()
     confirmedTitle.value?.focus()
   }
+  // En cas d'échec, le bouton reste dans la page et garde le focus : on peut réessayer au clavier
 }
 </script>
 
 <template>
-  <section v-if="checkout.order" aria-labelledby="confirmed-title" class="confirmation">
-    <h2 id="confirmed-title" ref="confirmedTitle" tabindex="-1">
+  <section v-if="checkout.order" :aria-labelledby="confirmedTitleId" class="confirmation">
+    <h2 :id="confirmedTitleId" ref="confirmedTitle" tabindex="-1">
       Commande n° {{ checkout.order.id }} confirmée
     </h2>
     <p role="status">
@@ -53,8 +59,8 @@ async function confirm(): Promise<void> {
     <NuxtLink to="/produits" class="btn">Continuer mes achats</NuxtLink>
   </section>
 
-  <section v-else aria-labelledby="validate-title" class="confirmation">
-    <h2 id="validate-title">Vérifiez et validez votre commande</h2>
+  <section v-else :aria-labelledby="validateTitleId" class="confirmation">
+    <h2 :id="validateTitleId">Vérifiez et validez votre commande</h2>
 
     <template v-if="checkout.customer && checkout.delivery">
       <h3>Livraison</h3>
@@ -85,24 +91,32 @@ async function confirm(): Promise<void> {
     </p>
     <div v-if="checkout.errors.length > 0" class="alert alert--error" role="alert">
       <p v-for="message in checkout.errors" :key="message">{{ message }}</p>
-      <div class="confirmation__actions">
-        <button type="button" class="btn" :disabled="checkout.submitting" @click="confirm">
-          Réessayer
-        </button>
-        <NuxtLink to="/panier" class="btn btn--secondary">Modifier le panier</NuxtLink>
-      </div>
     </div>
 
-    <button
-      v-if="checkout.errors.length === 0"
-      type="button"
-      class="btn"
-      :disabled="checkout.submitting"
-      :aria-disabled="checkout.submitting"
-      @click="confirm"
-    >
-      {{ checkout.submitting ? 'Envoi en cours…' : 'Confirmer la commande' }}
-    </button>
+    <!--
+      Un seul bouton, toujours dans la page : « Confirmer », puis « Réessayer » après un échec.
+      aria-disabled (et non disabled) pendant l'envoi : le bouton garde le focus, le garde dans
+      submitOrder() empêche le double envoi.
+    -->
+    <div class="confirmation__actions">
+      <button
+        type="button"
+        class="btn"
+        :aria-disabled="checkout.submitting"
+        @click="confirm"
+      >
+        {{
+          checkout.submitting
+            ? 'Envoi en cours…'
+            : checkout.errors.length > 0
+              ? 'Réessayer'
+              : 'Confirmer la commande'
+        }}
+      </button>
+      <NuxtLink v-if="checkout.errors.length > 0" to="/panier" class="btn btn--secondary">
+        Modifier le panier
+      </NuxtLink>
+    </div>
   </section>
 </template>
 

@@ -2,6 +2,7 @@
 import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
 import { formatCents } from '~/utils/money'
+import { FREE_SHIPPING_THRESHOLD_CENTS } from '~/utils/promotions'
 import { PAYMENT_METHODS, isPaymentMethod, type PaymentMethod } from '~/utils/order'
 
 defineProps<{ formId: string }>()
@@ -12,6 +13,9 @@ const checkout = useCheckoutStore()
 
 const payment = ref<PaymentMethod>(checkout.delivery?.payment ?? 'card')
 const summary = computed(() => cart.summary)
+const uid = useId()
+const deliveryTitleId = `${uid}-delivery-title`
+const recapTitleId = `${uid}-recap-title`
 
 function onSubmit(): void {
   if (!isPaymentMethod(payment.value)) return
@@ -22,14 +26,14 @@ function onSubmit(): void {
 
 <template>
   <form :id="formId" class="delivery" @submit.prevent="onSubmit">
-    <section aria-labelledby="delivery-title">
-      <h2 id="delivery-title" class="delivery__title">Livraison</h2>
+    <section :aria-labelledby="deliveryTitleId">
+      <h2 :id="deliveryTitleId" class="delivery__title">Livraison</h2>
       <p>
         Livraison standard :
         <strong>{{
           summary.shippingCents === 0 ? 'offerte' : formatCents(summary.shippingCents)
         }}</strong
-        >. Elle est offerte dès 80,00 € d'achat (hors mobilier).
+        >. Elle est offerte dès {{ formatCents(FREE_SHIPPING_THRESHOLD_CENTS) }} d'achat (hors mobilier).
       </p>
     </section>
 
@@ -47,8 +51,8 @@ function onSubmit(): void {
       </div>
     </fieldset>
 
-    <section aria-labelledby="recap-title">
-      <h2 id="recap-title" class="delivery__title">Récapitulatif</h2>
+    <section :aria-labelledby="recapTitleId">
+      <h2 :id="recapTitleId" class="delivery__title">Récapitulatif</h2>
       <CheckoutOrderRecap
         :gross-cents="summary.grossCents"
         :discounts="summary.discounts"
