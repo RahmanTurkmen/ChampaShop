@@ -1,0 +1,103 @@
+{
+  "lighthouse": "13.8.0",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "baseUrl": "http://localhost:3000",
+  "scores": [
+    {
+      "page": "Accueil",
+      "file": "01-accueil.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Catalogue",
+      "file": "02-catalogue.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Fiche produit (avis et histogramme)",
+      "file": "03-fiche-produit.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Comparateur",
+      "file": "04-comparateur.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Panier (invité)",
+      "file": "05-panier.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Connexion (tunnel, invité)",
+      "file": "06-connexion.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 1 : panier",
+      "file": "07-commande-1-panier.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 2 : connexion",
+      "file": "08-commande-2-connexion.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 3 : coordonnées",
+      "file": "09-commande-3-coordonnees.html",
+      "mode": "navigation",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 4 : livraison et paiement",
+      "file": "10-commande-4-livraison-paiement.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 5 : confirmation (avant envoi)",
+      "file": "11-commande-5-confirmation.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    },
+    {
+      "page": "Tunnel 5 : commande confirmée",
+      "file": "12-commande-confirmee.html",
+      "mode": "snapshot",
+      "score": 100,
+      "failed": [],
+      "date": "2026-12-16T16:29:30.770Z"
+    }
+  ]
+}

@@ -32,3 +32,6 @@ coverage
 # Playwright (tests e2e)
 playwright-report/
 test-results/
+
+# Lighthouse CI
+.lighthouseci
