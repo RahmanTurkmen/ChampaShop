@@ -15,7 +15,8 @@
   --color-badge: #b91c1c;
   --radius: 10px;
   --shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 4px 12px rgb(15 23 42 / 0.05);
-  --focus-ring: 0 0 0 3px #f59e0b;
+  /* Contraste du focus : 4,6 à 5:1 sur les fonds clairs (l'ambre #f59e0b n'en faisait que 2:1) */
+  --focus-ring: 0 0 0 3px #b45309;
   --max-width: 1200px;
   color-scheme: light;
 }
@@ -35,6 +36,8 @@
     --color-warning: #fcd34d;
     --color-success: #86efac;
     --color-badge: #dc2626;
+    /* Sur fond sombre, l'ambre clair fait 6,8 à 8,8:1 */
+    --focus-ring: 0 0 0 3px #f59e0b;
     color-scheme: dark;
   }
 }
