@@ -55,13 +55,14 @@ node .output/server/index.mjs           # dans un premier terminal
 LH_USERNAME=… LH_PASSWORD=… npm run lighthouse   # dans un second
 ```
 
-Sans `LH_USERNAME` et `LH_PASSWORD`, seules les pages 1 à 6 sont mesurées. Le script réécrit les rapports, `scores.json`, et sort en erreur si une page est sous 95. Chrome est cherché à son emplacement habituel ; sinon, indiquer son chemin dans `CHROME_PATH`.
+Sans `LH_USERNAME` et `LH_PASSWORD`, seules les pages 1 à 6 sont mesurées. Les entrées du tunnel déjà présentes dans `scores.json` (et leurs rapports) sont alors gardées telles quelles, chacune avec sa date de mesure. Le script réécrit les rapports, `scores.json`, et sort en erreur si une page est sous 95. Chrome est cherché à son emplacement habituel ; sinon, indiquer son chemin dans `CHROME_PATH`.
 
 ## Lighthouse CI (bonus)
 
 Le workflow [`.github/workflows/lighthouse.yml`](../../.github/workflows/lighthouse.yml) tourne sur chaque PR et chaque push vers `develop` et `main`. Il construit le site, le lance, puis exécute `@lhci/cli autorun` avec [`lighthouserc.json`](../../lighthouserc.json) :
 
-- les 6 pages publiques ci-dessus (la CI n'a pas de compte : le panier y est vide) ;
+- les 6 pages publiques ci-dessus. **Ce ne sont pas exactement les mêmes pages que les rapports du dossier** : la CI ne pose pas de cookie, donc `/panier` y est mesuré vide (et la barre du comparateur absente), alors que le script local les mesure avec un panier de 2 lignes. Le tunnel connecté n'est pas mesuré en CI (pas de compte) ;
+- même version de Lighthouse qu'en local : `@lhci/cli` 0.17.0 embarque Lighthouse **13.8.0**, comme le script. Il faut garder les deux alignés quand on met l'un à jour ;
 - **3 exécutions par page**, assertion `categories:accessibility` ≥ 0,95 sur l'exécution **médiane** (`aggregationMethod: median-run`), pour qu'une mesure isolée ne fasse pas échouer la CI au hasard ;
 - les rapports sont joints au run GitHub (artefact `lighthouse`, 14 jours).
 

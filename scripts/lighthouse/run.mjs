@@ -9,7 +9,7 @@
 //   LH_USERNAME / LH_PASSWORD   compte de démo DummyJSON. Sans elles, seules les pages
 //                 publiques sont mesurées : les étapes de /commande demandent une session.
 import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
 import { generateReport, startFlow } from 'lighthouse'
 
@@ -141,35 +141,57 @@ await browser.close()
 const result = await flow.createFlowResult()
 await mkdir(OUT_DIR, { recursive: true })
 
-const scores = []
+const date = new Date().toISOString()
+const measured = []
 for (const [index, step] of result.steps.entries()) {
   const slug = steps[index]
   const score = Math.round((step.lhr.categories.accessibility?.score ?? 0) * 100)
   const failed = Object.values(step.lhr.audits)
     .filter((audit) => audit.score === 0 && audit.scoreDisplayMode === 'binary')
     .map((audit) => audit.id)
-  scores.push({ page: step.name, file: `${slug}.html`, mode: step.lhr.gatherMode, score, failed })
+  measured.push({
+    page: step.name,
+    file: `${slug}.html`,
+    mode: step.lhr.gatherMode,
+    score,
+    failed,
+    date,
+  })
   await writeFile(new URL(`${slug}.html`, OUT_DIR), generateReport(step.lhr, 'html'))
 }
 
+// Une mesure sans identifiants ne refait que les pages publiques : les entrées du tunnel déjà
+// présentes (et leurs rapports) sont gardées telles quelles, avec leur propre date, pour que
+// scores.json corresponde toujours aux rapports du dossier.
+const SCORES_FILE = new URL('scores.json', OUT_DIR)
+const previous = existsSync(SCORES_FILE) ? JSON.parse(await readFile(SCORES_FILE, 'utf8')) : null
+const remeasured = new Set(measured.map((entry) => entry.file))
+const kept = (previous?.scores ?? []).filter(
+  (entry) => !remeasured.has(entry.file) && existsSync(new URL(entry.file, OUT_DIR)),
+)
+const scores = [...measured, ...kept].sort((a, b) => a.file.localeCompare(b.file))
+
 const meta = {
-  date: new Date().toISOString(),
   lighthouse: result.steps[0]?.lhr.lighthouseVersion,
   userAgent: result.steps[0]?.lhr.environment.hostUserAgent,
   baseUrl: BASE_URL,
   scores,
 }
-await writeFile(new URL('scores.json', OUT_DIR), `${JSON.stringify(meta, null, 2)}\n`)
+await writeFile(SCORES_FILE, `${JSON.stringify(meta, null, 2)}\n`)
+
+if (kept.length > 0) {
+  console.warn(`Gardées de la mesure précédente : ${kept.map((entry) => entry.page).join(', ')}`)
+}
 
 console.table(
-  scores.map(({ page: name, mode, score, failed }) => ({
+  measured.map(({ page: name, mode, score, failed }) => ({
     name,
     mode,
     score,
     failed: failed.join(', '),
   })),
 )
-const below = scores.filter((entry) => entry.score < 95)
+const below = measured.filter((entry) => entry.score < 95)
 if (below.length > 0) {
   console.error(`Sous 95 : ${below.map((entry) => entry.page).join(', ')}`)
   process.exitCode = 1
