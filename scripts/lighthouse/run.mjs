@@ -116,7 +116,21 @@ if (USERNAME && PASSWORD) {
     })
     await page.$eval('form.delivery', (form) => form.requestSubmit())
     await waitForHeading(page, 'Confirmation')
-    await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation')
+    await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation (avant envoi)')
+
+    // Envoi de la commande (POST /carts/add : DummyJSON la simule, rien n'est enregistré)
+    const [confirm] = await page.$$('xpath/.//button[contains(., "Confirmer la commande")]')
+    if (confirm) {
+      await confirm.click()
+      await page.waitForFunction(
+        () =>
+          [...document.querySelectorAll('h2')].some((h) =>
+            /Commande n° .* confirmée/.test(h.textContent ?? ''),
+          ),
+        { timeout: 20_000 },
+      )
+      await snapshot('12-commande-confirmee', 'Tunnel 5 : commande confirmée')
+    }
   }
 } else {
   console.warn('LH_USERNAME / LH_PASSWORD absents : étapes connectées du tunnel non mesurées.')

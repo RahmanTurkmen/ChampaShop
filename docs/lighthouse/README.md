@@ -8,7 +8,7 @@ Mesures de l'issue #54. Objectif : un score d'accessibilité d'au moins **95** s
 
 |             |                                                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| Date        | 14/12/2026                                                                                                          |
+| Date        | 16/12/2026                                                                                                          |
 | Outil       | Lighthouse 13.8.0 (API Node, « user flow » piloté par puppeteer-core)                                               |
 | Navigateur  | Chrome 158 sans interface (headless)                                                                                |
 | Appareil    | **Mobile** (émulation par défaut de Lighthouse)                                                                     |
@@ -20,19 +20,20 @@ Les valeurs exactes de chaque mesure (date, version, navigateur, score, audits e
 
 ## Scores
 
-| #   | Page                                | URL                             | Mode       | Score     | Rapport                                        |
-| --- | ----------------------------------- | ------------------------------- | ---------- | --------- | ---------------------------------------------- |
-| 1   | Accueil                             | `/`                             | navigation | **100**   | [01-accueil.html](01-accueil.html)             |
-| 2   | Catalogue                           | `/produits`                     | navigation | **100**   | [02-catalogue.html](02-catalogue.html)         |
-| 3   | Fiche produit (avis et histogramme) | `/produits/1`                   | navigation | **100**   | [03-fiche-produit.html](03-fiche-produit.html) |
-| 4   | Comparateur (3 produits)            | `/comparer?ids=1,2,3`           | navigation | **100**   | [04-comparateur.html](04-comparateur.html)     |
-| 5   | Panier (invité, 2 lignes)           | `/panier`                       | navigation | **100**   | [05-panier.html](05-panier.html)               |
-| 6   | Tunnel : connexion (invité)         | `/connexion?redirect=/commande` | navigation | **100**   | [06-connexion.html](06-connexion.html)         |
-| 7   | Tunnel 1 : panier                   | `/commande?etape=1`             | navigation | à mesurer |                                                |
-| 8   | Tunnel 2 : connexion                | `/commande?etape=2`             | navigation | à mesurer |                                                |
-| 9   | Tunnel 3 : coordonnées              | `/commande?etape=3`             | navigation | à mesurer |                                                |
-| 10  | Tunnel 4 : livraison et paiement    | atteint depuis l'étape 3        | snapshot   | à mesurer |                                                |
-| 11  | Tunnel 5 : confirmation             | atteint depuis l'étape 4        | snapshot   | à mesurer |                                                |
+| #   | Page                                  | URL                             | Mode       | Score     | Rapport                                        |
+| --- | ------------------------------------- | ------------------------------- | ---------- | --------- | ---------------------------------------------- |
+| 1   | Accueil                               | `/`                             | navigation | **100**   | [01-accueil.html](01-accueil.html)             |
+| 2   | Catalogue                             | `/produits`                     | navigation | **100**   | [02-catalogue.html](02-catalogue.html)         |
+| 3   | Fiche produit (avis et histogramme)   | `/produits/1`                   | navigation | **100**   | [03-fiche-produit.html](03-fiche-produit.html) |
+| 4   | Comparateur (3 produits)              | `/comparer?ids=1,2,3`           | navigation | **100**   | [04-comparateur.html](04-comparateur.html)     |
+| 5   | Panier (invité, 2 lignes)             | `/panier`                       | navigation | **100**   | [05-panier.html](05-panier.html)               |
+| 6   | Tunnel : connexion (invité)           | `/connexion?redirect=/commande` | navigation | **100**   | [06-connexion.html](06-connexion.html)         |
+| 7   | Tunnel 1 : panier                     | `/commande?etape=1`             | navigation | à mesurer |                                                |
+| 8   | Tunnel 2 : connexion                  | `/commande?etape=2`             | navigation | à mesurer |                                                |
+| 9   | Tunnel 3 : coordonnées                | `/commande?etape=3`             | navigation | à mesurer |                                                |
+| 10  | Tunnel 4 : livraison et paiement      | atteint depuis l'étape 3        | snapshot   | à mesurer |                                                |
+| 11  | Tunnel 5 : confirmation (avant envoi) | atteint depuis l'étape 4        | snapshot   | à mesurer |                                                |
+| 12  | Tunnel 5 : commande confirmée         | après « Confirmer la commande » | snapshot   | à mesurer |                                                |
 
 Pour ouvrir un rapport : télécharger le fichier `.html` et l'ouvrir dans un navigateur (GitHub affiche le code source, pas la page).
 
@@ -44,7 +45,7 @@ Le tunnel `/commande` demande un panier et une session. Le script [`scripts/ligh
 2. **Pages publiques**, en mode navigation, dont `/connexion?redirect=/commande` : c'est l'écran qu'un invité voit à l'étape « connexion » du tunnel.
 3. **Connexion** : le script remplit le formulaire de `/connexion` comme un visiteur (compte de démo DummyJSON passé par les variables `LH_USERNAME` et `LH_PASSWORD`, jamais écrit dans le dépôt). La fusion du panier se fait comme en vrai, puis le site revient sur `/commande`.
 4. **Étapes 1 à 3**, en mode navigation : ces étapes sont accessibles directement par l'URL une fois connecté avec un panier.
-5. **Étapes 4 et 5**, en mode **snapshot** : les coordonnées et le choix de livraison sont gardés en mémoire (store Pinia), pas dans l'URL. Recharger `/commande?etape=4` renvoie donc à l'étape 3, ce qui est voulu. Le script valide l'étape 3 (formulaire pré-rempli depuis le profil), mesure l'état de la page à l'étape 4, choisit la livraison, valide, puis mesure la confirmation. Le mode snapshot lance les mêmes audits d'accessibilité sur la page telle qu'elle est affichée.
+5. **Étapes 4 et 5**, en mode **snapshot** : les coordonnées et le choix de livraison sont gardés en mémoire (store Pinia), pas dans l'URL. Recharger `/commande?etape=4` renvoie donc à l'étape 3, ce qui est voulu. Le script valide l'étape 3 (formulaire pré-rempli depuis le profil), mesure l'état de la page à l'étape 4, choisit la livraison, valide, puis mesure la confirmation avant et après l'envoi de la commande (`POST /carts/add`, simulé par DummyJSON : rien n'est enregistré). Le mode snapshot lance les mêmes audits d'accessibilité sur la page telle qu'elle est affichée.
 
 ### Refaire les mesures
 
