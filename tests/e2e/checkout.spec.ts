@@ -157,6 +157,65 @@ test('identifiants invalides : le message d’erreur est annoncé', async ({ pag
   await expect(page).toHaveURL(/\/connexion/)
 })
 
+test("échec de l'envoi : le focus reste sur « Réessayer », au clavier", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    {
+      name: 'champashop_cart',
+      value: encodeURIComponent(JSON.stringify([{ id: A.id, qty: 1 }])),
+      url: baseURL!,
+    },
+  ])
+  await page.route('**/carts/user/*', (route) =>
+    route.fulfill({ json: { ...ACCOUNT_CARTS, carts: [] } }),
+  )
+  let attempts = 0
+  await page.route('**/carts/add', (route) => {
+    attempts++
+    // Les deux premiers envois échouent (réseau coupé), le troisième aboutit
+    return attempts < 3
+      ? route.abort()
+      : route.fulfill({ json: { id: ORDER_ID, userId: 1, totalProducts: 1, totalQuantity: 1 } })
+  })
+  await page.goto('/connexion?redirect=/commande')
+  await logIn(page)
+  // Les coordonnées ne sont qu'en mémoire : l'étape 5 s'atteint en passant par les précédentes
+  const next = page.getByRole('button', { name: 'Continuer' })
+  await next.click()
+  await next.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Coordonnées' })).toBeFocused()
+  await page.getByLabel(/^Nom/).fill('Léa Dubois')
+  await page.getByLabel(/^Adresse/).fill('12 rue de la Paix')
+  await page.getByLabel(/^Code postal/).fill('75002')
+  await page.getByLabel(/^Ville/).fill('Paris')
+  await page.getByLabel(/^Téléphone/).fill('06 12 34 56 78')
+  await next.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Livraison et paiement' })).toBeFocused()
+  await next.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Confirmation' })).toBeFocused()
+
+  // Premier envoi, au clavier : il échoue, le bouton (devenu « Réessayer ») garde le focus
+  await page.getByRole('button', { name: 'Confirmer la commande' }).focus()
+  await page.keyboard.press('Enter')
+  const retry = page.getByRole('button', { name: 'Réessayer' })
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(retry).toBeFocused()
+
+  // Deuxième envoi : échec aussi, le focus est toujours sur le bouton
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect.poll(() => attempts).toBe(2)
+  await expect(retry).toBeFocused()
+
+  // Troisième envoi : la commande est confirmée et le focus passe au titre
+  await page.keyboard.press('Enter')
+  const confirmed = page.getByRole('heading', { name: `Commande n° ${ORDER_ID} confirmée` })
+  await expect(confirmed).toBeFocused()
+})
+
 test('coordonnées vides : récapitulatif des erreurs avec le focus', async ({
   page,
   context,
