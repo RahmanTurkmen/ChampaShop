@@ -71,6 +71,7 @@ Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 | F5 | Authentification DummyJSON, page protégée, refresh « single-flight » | `/connexion`, `/compte` |
 | F6 | Comparateur : bouton « Comparer » (3 produits maximum, annoncé en `aria-live`), barre « Comparer (n/3) », page partageable, tableau comparatif accessible | `/comparer?ids=…`, `app/utils/compare.ts`, `app/utils/compareTable.ts` |
 | F7 | Produits vus récemment (10 maximum, sans doublon), rendus côté serveur, bouton « Effacer l'historique » | accueil, `/produits/[id]`, `app/utils/recentlyViewed.ts` |
+| F9e | Commande : livraison standard (tarif du moteur de promotions), paiement fictif (carte ou virement, aucun numéro demandé), confirmation avec numéro de commande. **`POST /carts/add` est simulé par DummyJSON : rien n'est enregistré** et le panier n'est vidé qu'après la réponse | `/commande` |
 
 ## Architecture
 

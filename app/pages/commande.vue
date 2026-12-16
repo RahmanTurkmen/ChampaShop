@@ -3,6 +3,7 @@ import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
 import {
+  LAST_STEP,
   nextStep,
   previousStep,
   resolveStep,
@@ -26,7 +27,8 @@ await useAsyncData('checkout-products', async () => {
 
 // Panier vide : retour au panier avec un message, au chargement comme quand on supprime la dernière ligne
 async function leaveIfCartEmpty(): Promise<void> {
-  if (cart.lines.length > 0) return
+  // Après la commande le panier est vide : on reste sur la confirmation
+  if (cart.lines.length > 0 || checkout.order) return
   cart.notice = 'Votre panier est vide : ajoutez des produits avant de passer commande.'
   await navigateTo('/panier', { replace: true })
 }
@@ -39,6 +41,7 @@ const progress = computed(() => ({
   isLoggedIn: auth.isLoggedIn,
   hasCustomer: checkout.customer !== null,
   hasDelivery: checkout.delivery !== null,
+  hasOrder: checkout.order !== null,
 }))
 
 /** Étape affichée : celle de l'URL si les données le permettent, sinon la plus avancée possible. */
@@ -52,12 +55,21 @@ async function goTo(target: CheckoutStepId, replace = false): Promise<void> {
   await navigateTo({ path: '/commande', query: { etape: String(target) } }, { replace })
 }
 
-// Étape 3 : « Continuer » soumet le formulaire de coordonnées (attribut `form`), qui valide avant
+// Étapes 3 et 4 : « Continuer » soumet le formulaire de l'étape (attribut `form`), qui valide avant
 const shippingFormId = useId()
+const deliveryFormId = useId()
+
+// Les coordonnées ne restent pas en mémoire après la commande
+onBeforeRouteLeave(() => {
+  if (checkout.order) checkout.reset()
+})
 
 // Une URL non autorisée (rechargement, lien copié) est corrigée sans erreur
 watchEffect(() => {
-  if (progress.value.hasItems && String(step.value) !== route.query.etape)
+  if (
+    (progress.value.hasItems || progress.value.hasOrder) &&
+    String(step.value) !== route.query.etape
+  )
     void goTo(step.value, true)
 })
 
@@ -108,10 +120,10 @@ watch(step, async () => {
     </section>
 
     <CheckoutStepCustomer v-else-if="step === 3" :form-id="shippingFormId" @done="goTo(4)" />
-    <CheckoutStepDelivery v-else-if="step === 4" />
+    <CheckoutStepDelivery v-else-if="step === 4" :form-id="deliveryFormId" @done="goTo(5)" />
     <CheckoutStepConfirmation v-else />
 
-    <div class="checkout__nav">
+    <div v-if="!checkout.order" class="checkout__nav">
       <button
         v-if="step > 1"
         type="button"
@@ -121,8 +133,11 @@ watch(step, async () => {
         Retour
       </button>
       <button v-if="step === 3" type="submit" class="btn" :form="shippingFormId">Continuer</button>
+      <button v-else-if="step === 4" type="submit" class="btn" :form="deliveryFormId">
+        Continuer
+      </button>
       <button
-        v-else-if="step < 5"
+        v-else-if="step < LAST_STEP"
         type="button"
         class="btn"
         :disabled="!canContinue"

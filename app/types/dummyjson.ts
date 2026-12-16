@@ -125,6 +125,14 @@ export interface UserCartsResponse {
   limit: number
 }
 
+/** Réponse de POST /carts/add : DummyJSON simule la commande, rien n'est enregistré */
+export interface CreatedCart {
+  id: number
+  userId: number
+  totalProducts: number
+  totalQuantity: number
+}
+
 /** Élément de GET /products/categories */
 export interface Category {
   slug: string
