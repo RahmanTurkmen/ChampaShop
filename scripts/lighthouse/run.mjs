@@ -91,7 +91,7 @@ if (USERNAME && PASSWORD) {
   // Connexion par le formulaire, comme un visiteur : retour automatique sur /commande
   await page.type('#login-username', USERNAME)
   await page.type('#login-password', PASSWORD)
-  await Promise.all([page.waitForNavigation(), page.click('form button[type="submit"]')])
+  await Promise.all([page.waitForNavigation(), page.click('.login__form button[type="submit"]')])
   await page.waitForFunction(() => location.pathname === '/commande', { timeout: 20_000 })
 
   await navigate('07-commande-1-panier', 'Tunnel 1 : panier', '/commande?etape=1')
@@ -100,38 +100,46 @@ if (USERNAME && PASSWORD) {
 
   // Les étapes 4 et 5 ne sont pas accessibles par URL (données gardées en mémoire) :
   // on les atteint en remplissant le tunnel, puis on mesure l'état de la page (mode snapshot).
+  // Le profil de démo DummyJSON a une adresse américaine et un téléphone au format +81, refusés
+  // par la validation française : on saisit des coordonnées valides, comme un visiteur.
+  const SHIPPING = {
+    name: 'Léa Dubois',
+    address: '12 rue de la Paix',
+    postalCode: '75002',
+    city: 'Paris',
+    phone: '06 12 34 56 78',
+  }
+  for (const [field, value] of Object.entries(SHIPPING)) {
+    const input = await page.$(`form input[name="${field}"]`)
+    if (!input) throw new Error(`Étape 3 : champ « ${field} » introuvable.`)
+    await input.click({ count: 3 })
+    await input.type(value)
+  }
   await page.click('.checkout__nav button[type="submit"]')
   await waitForHeading(page, 'Livraison')
   await snapshot('10-commande-4-livraison-paiement', 'Tunnel 4 : livraison et paiement')
 
-  const delivery = await page.$('form.delivery')
-  if (delivery) {
-    await page.$$eval('form.delivery input[type="radio"]', (radios) => {
-      const groups = new Set(radios.map((radio) => radio.name))
-      for (const name of groups) {
-        if (!radios.some((radio) => radio.name === name && radio.checked)) {
-          radios.find((radio) => radio.name === name)?.click()
-        }
-      }
-    })
-    await page.$eval('form.delivery', (form) => form.requestSubmit())
-    await waitForHeading(page, 'Confirmation')
-    await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation (avant envoi)')
+  // Un moyen de paiement est choisi s'il n'y en a pas, puis « Continuer » soumet le formulaire
+  if (!(await page.$('form.delivery'))) throw new Error('Étape 4 : formulaire introuvable.')
+  await page.$$eval('form.delivery input[type="radio"]', (radios) => {
+    if (!radios.some((radio) => radio.checked)) radios[0]?.click()
+  })
+  await page.click('.checkout__nav button[type="submit"]')
+  await waitForHeading(page, 'Confirmation')
+  await snapshot('11-commande-5-confirmation', 'Tunnel 5 : confirmation (avant envoi)')
 
-    // Envoi de la commande (POST /carts/add : DummyJSON la simule, rien n'est enregistré)
-    const [confirm] = await page.$$('xpath/.//button[contains(., "Confirmer la commande")]')
-    if (confirm) {
-      await confirm.click()
-      await page.waitForFunction(
-        () =>
-          [...document.querySelectorAll('h2')].some((h) =>
-            /Commande n° .* confirmée/.test(h.textContent ?? ''),
-          ),
-        { timeout: 20_000 },
-      )
-      await snapshot('12-commande-confirmee', 'Tunnel 5 : commande confirmée')
-    }
-  }
+  // Envoi de la commande (POST /carts/add : DummyJSON la simule, rien n'est enregistré)
+  const [confirm] = await page.$$('xpath/.//button[contains(., "Confirmer la commande")]')
+  if (!confirm) throw new Error('Étape 5 : bouton « Confirmer la commande » introuvable.')
+  await confirm.click()
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('h2')].some((h) =>
+        /Commande n° .* confirmée/.test(h.textContent ?? ''),
+      ),
+    { timeout: 20_000 },
+  )
+  await snapshot('12-commande-confirmee', 'Tunnel 5 : commande confirmée')
 } else {
   console.warn('LH_USERNAME / LH_PASSWORD absents : étapes connectées du tunnel non mesurées.')
 }
