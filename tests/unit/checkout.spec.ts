@@ -17,6 +17,7 @@ const full: CheckoutProgress = {
   isLoggedIn: true,
   hasCustomer: true,
   hasDelivery: true,
+  hasOrder: false,
 }
 
 describe('parseStep', () => {
@@ -52,6 +53,20 @@ describe('highestAllowedStep', () => {
 
   it('tout est renseigné : étape 5', () => {
     expect(highestAllowedStep(full)).toBe(5)
+  })
+})
+
+describe('commande confirmée (hasOrder)', () => {
+  const ordered: CheckoutProgress = { ...full, hasItems: false, hasOrder: true }
+
+  it('seule la confirmation est affichable, même avec un panier vide', () => {
+    expect(highestAllowedStep(ordered)).toBe(5)
+  })
+
+  it('le retour navigateur (étape 4, 1, ou rien) ramène à la confirmation', () => {
+    expect(resolveStep('4', ordered)).toBe(5)
+    expect(resolveStep('1', ordered)).toBe(5)
+    expect(resolveStep(undefined, ordered)).toBe(5)
   })
 })
 

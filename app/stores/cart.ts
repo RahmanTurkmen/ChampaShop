@@ -48,6 +48,7 @@ export interface CartStore {
   clear: () => void
   applyPromoCode: (code: string) => void
   loadProducts: () => Promise<void>
+  updateProducts: (fresh: CartProduct[]) => void
   mergeAccountCart: (userId: number) => Promise<void>
   dismissMergeNotice: () => void
 }
@@ -161,6 +162,13 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     products.value = next
   }
 
+  /** Remplace les données connues (stock compris) par des produits fraîchement rechargés */
+  function updateProducts(fresh: CartProduct[]): void {
+    const next = { ...products.value }
+    for (const product of fresh) next[product.id] = product
+    products.value = next
+  }
+
   /**
    * Fusionne le panier du compte dans celui du visiteur (F9b). Appelée par la page de connexion,
    * dans le navigateur, juste après une connexion réussie : un rechargement de page ne refusionne
@@ -225,6 +233,7 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     clear,
     applyPromoCode,
     loadProducts,
+    updateProducts,
     mergeAccountCart,
     dismissMergeNotice,
   }

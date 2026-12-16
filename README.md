@@ -48,9 +48,28 @@ Variables d'environnement facultatives (fichier `.env`, jamais commité) :
 | `npm run format` | Formate le code avec Prettier |
 | `npm run typecheck` | Vérification TypeScript stricte (`nuxt typecheck`) |
 | `npm run test` | Tests unitaires Vitest |
+| `npm run test:e2e` | Tests de bout en bout Playwright sur le build de production (voir ci-dessous) |
 | `npm run test:coverage` | Tests + couverture de `app/utils/` (échec si `utils/promotions.ts` passe sous 90 % en lignes, branches ou fonctions) |
 
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance `install → lint → typecheck → test:coverage → build` sur chaque Pull Request.
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance sur chaque Pull Request deux jobs : `Lint, typecheck, tests, build` (`install → lint → typecheck → test:coverage → build`, vérification obligatoire des branches protégées) et `Tests de bout en bout (Playwright)` (voir ci-dessous).
+
+### Tests de bout en bout (Playwright)
+
+Les tests de `tests/e2e/` pilotent un vrai navigateur (Chromium) sur le **build de production**, pas sur `nuxt dev` : c'est ce qui est déployé (rendu serveur, bundles minifiés, cookies).
+
+```bash
+npm ci
+npx playwright install chromium   # une seule fois : télécharge le navigateur
+npm run build
+npm run test:e2e
+```
+
+- `playwright.config.ts` : un seul navigateur (CI plus rapide), serveur lancé par `webServer` (`node .output/server/index.mjs` sur le port 3100, ou `E2E_PORT`), traces et captures conservées seulement à l'échec. En local, un serveur déjà lancé sur ce port est réutilisé ; en CI, le serveur est toujours neuf.
+- Il faut refaire `npm run build` après chaque modification du code : les tests ne voient pas les changements autrement.
+- Les tests ont besoin d'Internet : le serveur Nuxt appelle l'API DummyJSON pendant le rendu. **`page.route()` ne peut intercepter que les requêtes du navigateur**, pas celles du serveur Nuxt : c'est pourquoi la fusion du panier à la connexion est faite côté navigateur (issue #45).
+- Les tests ouvrent les pages avec `gotoHydrated()` (`tests/e2e/helpers.ts`) : le HTML du serveur est visible avant que Vue soit hydraté, et agir à ce moment-là (envoyer un formulaire, cliquer) donne un résultat qui dépend de la vitesse de la machine. Sans cette attente, deux tests échouaient au premier lancement.
+- En CI, le navigateur est mis en cache et, en cas d'échec, le rapport (`playwright-report/`) est publié en artefact du job.
+- Le job `e2e` n'est pas encore une vérification obligatoire des branches protégées : cette décision est prise en fin de semaine 3, après le test du parcours complet (T3).
 
 ## Déploiement
 
@@ -71,6 +90,7 @@ Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 | F5 | Authentification DummyJSON, page protégée, refresh « single-flight » | `/connexion`, `/compte` |
 | F6 | Comparateur : bouton « Comparer » (3 produits maximum, annoncé en `aria-live`), barre « Comparer (n/3) », page partageable, tableau comparatif accessible | `/comparer?ids=…`, `app/utils/compare.ts`, `app/utils/compareTable.ts` |
 | F7 | Produits vus récemment (10 maximum, sans doublon), rendus côté serveur, bouton « Effacer l'historique » | accueil, `/produits/[id]`, `app/utils/recentlyViewed.ts` |
+| F9e | Commande : livraison standard (tarif du moteur de promotions), paiement fictif (carte ou virement, aucun numéro demandé), confirmation avec numéro de commande. **`POST /carts/add` est simulé par DummyJSON : rien n'est enregistré** et le panier n'est vidé qu'après la réponse | `/commande` |
 
 ## Architecture
 

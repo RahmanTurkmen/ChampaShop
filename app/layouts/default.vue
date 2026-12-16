@@ -133,6 +133,10 @@ async function dismissMergeNotice(): Promise<void> {
   font-weight: 800;
   text-decoration: none;
   color: var(--color-text);
+  /* Cible tactile d'au moins 44 px de haut (relevé par l'audit : 34 px) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .logo span {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatCents } from '~/utils/money'
-import type { CartSummary } from '~/utils/promotions'
+import { FREE_SHIPPING_THRESHOLD_CENTS, type CartSummary } from '~/utils/promotions'
 
 const props = defineProps<{
   summary: CartSummary
@@ -63,7 +63,7 @@ function removeCode(): void {
       <li v-for="message in summary.messages" :key="message">{{ message }}</li>
     </ul>
 
-    <p class="muted summary__hint">Livraison offerte dès 80,00 € (hors mobilier).</p>
+    <p class="muted summary__hint">Livraison offerte dès {{ formatCents(FREE_SHIPPING_THRESHOLD_CENTS) }} (hors mobilier).</p>
   </aside>
 </template>
 

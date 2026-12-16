@@ -39,6 +39,10 @@ export default defineNuxtConfig({
   typescript: {
     strict: true,
     typeCheck: true,
+    // `nuxt typecheck` vérifie aussi la config Playwright et les tests e2e (T2)
+    nodeTsConfig: {
+      include: ['../playwright.config.ts', '../tests/e2e/**/*'],
+    },
   },
 
   eslint: {
