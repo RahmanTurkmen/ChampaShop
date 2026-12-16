@@ -11,6 +11,8 @@ Compte rendu de l'audit de la semaine 3 (issue #53). Ce document sépare ce qui 
 | Parcours clavier à la main de toutes les pages (ordre de tabulation, pas de piège, focus visible) | Navigateur + clavier | **À faire** |
 | Lecteur d'écran (NVDA ou VoiceOver) : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » | NVDA sous Windows | **À faire** |
 
+**Le parcours clavier et le test NVDA se font à la main, par l'équipe, jamais par un script.** Un humain parcourt chaque page au clavier seul (souris débranchée ou ignorée) et écoute NVDA ; les résultats sont reportés dans les tableaux ci-dessous au fur et à mesure, avec le nom de la personne et la date. Tant qu'une ligne est vide, ce test n'est pas fait.
+
 Ce que le script ne peut pas dire : si l'ordre de tabulation est **logique**, si les annonces sont **compréhensibles**, si le focus visible se voit sur tous les fonds. Un score Lighthouse de 100 ne le prouve pas non plus : l'outil vérifie des règles mécaniques (un `alt` existe) et non leur pertinence (le texte est-il utile ?) ni le parcours réel d'un utilisateur au clavier.
 
 ## Résultats mesurés
@@ -35,6 +37,31 @@ Ce que le script ne peut pas dire : si l'ordre de tabulation est **logique**, si
 Honnêteté : l'audit automatique n'a trouvé qu'**un seul** défaut réel de l'application (n°1) ; le n°2 a été trouvé à la main par un relecteur, ce qui montre ce que le script ne voit pas. Les formulaires, les étapes du tunnel et le lien d'évitement avaient déjà été corrigés pendant les revues des PR #65, #67, #68 et #71 (`role="group"`, `aria-current="step"`, focus sur le titre). Le parcours à la main et NVDA, une fois faits, trouveront probablement davantage : le tableau sera à compléter.
 
 **Note sur un défaut de test** (hors tableau, qui ne liste que des défauts du site) : en écrivant le test e2e des coordonnées vides, `getByLabel(/^Nom/)` visait encore « Nom d'utilisateur » de la page de connexion, car l'URL change avant que la page du tunnel soit affichée. Corrigé en attendant le titre de l'étape (`tests/e2e/checkout.spec.ts`). À retenir : un changement d'URL ne signifie pas que la page est prête.
+
+## Parcours clavier à la main
+
+À remplir pendant le test : Tab / Maj+Tab / Entrée / Espace / flèches seulement. « Ordre » = l'ordre de tabulation suit l'ordre visuel ; « Piège » = on peut toujours quitter chaque élément ; « Focus visible » = anneau bien visible sur chaque élément.
+
+| Page | Ordre | Piège | Focus visible | Testé par / date | Remarques |
+|---|---|---|---|---|---|
+| Accueil | | | | | |
+| Catalogue (recherche, filtres, pagination) | | | | | |
+| Fiche produit (galerie, avis, histogramme) | | | | | |
+| Panier | | | | | |
+| Comparateur | | | | | |
+| Tunnel de commande (étapes 1 à 5, succès et échec d'envoi) | | | | | |
+
+## Test NVDA à la main
+
+Matériel et logiciels : _à renseigner (navigateur, version de NVDA, Windows)_.
+
+| Ce qui doit être annoncé | Annoncé correctement ? | Testé par / date | Remarques |
+|---|---|---|---|
+| Étapes du tunnel (« Étape n sur 5 », étape en cours) | | | |
+| Erreurs du formulaire de coordonnées | | | |
+| Message de fusion du panier | | | |
+| Graphique d'avis | | | |
+| Message « Comparateur plein » | | | |
 
 ## Limites connues
 
