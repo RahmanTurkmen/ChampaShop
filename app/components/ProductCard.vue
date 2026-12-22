@@ -42,6 +42,14 @@ const badge = computed<string | null>(() => discountBadge(props.product.discount
   flex: 1;
 }
 
+/*
+ * Le lien remplit le haut de la carte et l'anneau de focus global est dessiné à l'extérieur :
+ * `overflow: hidden` de la carte le coupait (focus invisible au clavier). On le dessine sur la carte.
+ */
+.product:has(.product__link:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
 .product__link:hover .product__title {
   text-decoration: underline;
 }

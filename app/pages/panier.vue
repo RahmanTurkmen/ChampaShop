@@ -3,6 +3,11 @@ import { useCartStore } from '~/stores/cart'
 
 const cart = useCartStore()
 
+// Le focus ne doit pas tomber sur <body> quand une ligne (ou tout le panier) disparaît
+const heading = ref<HTMLHeadingElement | null>(null)
+const linesList = ref<HTMLUListElement | null>(null)
+useCartRemovalFocus(linesList, heading)
+
 // Le cookie est lu côté serveur : les produits du panier sont chargés dès le rendu SSR
 const { status, refresh } = await useAsyncData('cart-products', async () => {
   await cart.loadProducts()
@@ -17,7 +22,7 @@ useSeoMeta({
 
 <template>
   <div>
-    <h1 class="page-title">Panier</h1>
+    <h1 ref="heading" class="page-title" tabindex="-1">Panier</h1>
 
     <p class="cart__notice" role="status" aria-live="polite">{{ cart.notice }}</p>
 
@@ -34,7 +39,7 @@ useSeoMeta({
     <div v-else class="cart">
       <section aria-labelledby="cart-lines-title">
         <h2 id="cart-lines-title" class="sr-only">Articles</h2>
-        <ul class="cart__lines">
+        <ul ref="linesList" class="cart__lines">
           <CartLineItem
             v-for="line in cart.displayLines"
             :key="line.product.id"
