@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   PAGE_SIZE,
+  catalogStatus,
   clampPage,
   parseCatalogQuery,
   toRouteQuery,
@@ -69,15 +70,29 @@ async function redirectIfPageOutOfRange(): Promise<void> {
 await redirectIfPageOutOfRange()
 watch(catalog, redirectIfPageOutOfRange)
 
-const resultLabel = computed<string>(() => {
-  const total = catalog.value?.total ?? 0
-  return total === 0 ? 'Aucun produit' : `${total} produit${total > 1 ? 's' : ''}`
-})
+const resultLabel = computed<string>(() =>
+  catalogStatus(catalog.value?.total ?? 0, catalog.value?.page ?? 1, catalog.value?.pageCount ?? 1),
+)
+
+/**
+ * Après un changement de page, le lien « Suivant » peut disparaître (dernière page) : le focus
+ * tomberait sur <body>. On le ramène alors sur le titre, qui est le haut de la page.
+ */
+const heading = ref<HTMLHeadingElement | null>(null)
+watch(
+  () => catalog.value?.page,
+  async (page, previous) => {
+    if (previous === undefined || page === previous) return
+    await nextTick()
+    const active = document.activeElement
+    if (active === null || active === document.body) heading.value?.focus()
+  },
+)
 </script>
 
 <template>
   <div>
-    <h1 class="page-title">Catalogue</h1>
+    <h1 ref="heading" class="page-title" tabindex="-1">Catalogue</h1>
 
     <CatalogFilters
       :state="state"

@@ -171,3 +171,14 @@ export function visiblePages(current: number, total: number): (number | null)[] 
   }
   return pages
 }
+
+/**
+ * Texte annoncé par la zone de statut du catalogue : le nombre de produits et, s'il y a
+ * plusieurs pages, la page affichée (« 100 produits, page 2 sur 9 »). Sans la page, un lecteur
+ * d'écran n'entend rien de neuf quand on passe de la page 2 à la page 3 (même nombre de produits).
+ */
+export function catalogStatus(total: number, page: number, totalPages: number): string {
+  if (total === 0) return 'Aucun produit'
+  const count = `${total} produit${total > 1 ? 's' : ''}`
+  return totalPages > 1 ? `${count}, page ${page} sur ${totalPages}` : count
+}
