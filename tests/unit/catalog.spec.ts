@@ -10,6 +10,7 @@ import {
   sortProducts,
   toRouteQuery,
   visiblePages,
+  catalogStatus,
 } from '../../app/utils/catalog'
 
 const products = [
@@ -121,5 +122,21 @@ describe('filtres, tri et pagination', () => {
   it('affiche des ellipses dans la pagination', () => {
     expect(visiblePages(1, 3)).toEqual([1, 2, 3])
     expect(visiblePages(5, 10)).toEqual([1, null, 4, 5, 6, null, 10])
+  })
+})
+
+describe('catalogStatus', () => {
+  it('annonce le nombre de produits, au singulier ou au pluriel', () => {
+    expect(catalogStatus(1, 1, 1)).toBe('1 produit')
+    expect(catalogStatus(8, 1, 1)).toBe('8 produits')
+  })
+
+  it('ajoute la page quand il y en a plusieurs : le texte change à chaque page', () => {
+    expect(catalogStatus(100, 1, 9)).toBe('100 produits, page 1 sur 9')
+    expect(catalogStatus(100, 2, 9)).toBe('100 produits, page 2 sur 9')
+  })
+
+  it('dit « Aucun produit » sans page', () => {
+    expect(catalogStatus(0, 1, 1)).toBe('Aucun produit')
   })
 })
