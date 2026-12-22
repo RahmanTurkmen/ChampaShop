@@ -2,6 +2,7 @@ import type { ComputedRef, Ref } from 'vue'
 import type { AuthTokens, LoginPayload, LoginResponse, User } from '~/types/dummyjson'
 import { authFetchWithRetry } from '~/utils/authFetch'
 import { getHttpStatus, isUnauthorized } from '~/utils/http'
+import { retryOnTransient } from '~/utils/retry'
 import { createSingleFlight } from '~/utils/singleFlight'
 
 /** Identifiants ou refresh token rejetés par l'API : la session n'est plus valide. */
@@ -19,6 +20,8 @@ export interface AuthFetchOptions {
 export interface AuthStore {
   user: Ref<User | null>
   isLoggedIn: ComputedRef<boolean>
+  /** Des jetons sont présents (cookies), même si le profil n'a pas pu être chargé */
+  hasTokens: ComputedRef<boolean>
   /** Nombre d'appels réellement envoyés à /auth/refresh (pour vérifier le single-flight) */
   refreshCount: Ref<number>
   login: (username: string, password: string) => Promise<void>
@@ -43,6 +46,7 @@ export const useAuthStore = defineStore('auth', (): AuthStore => {
   const user = ref<User | null>(null)
   const refreshCount = ref(0)
   const isLoggedIn = computed<boolean>(() => user.value !== null)
+  const hasTokens = computed<boolean>(() => Boolean(accessToken.value || refreshToken.value))
 
   function clearSession(): void {
     accessToken.value = null
@@ -102,7 +106,11 @@ export const useAuthStore = defineStore('auth', (): AuthStore => {
       return
     }
     try {
-      user.value = await authFetch<User>('/auth/me')
+      // Un échec passager (réseau, 5xx) ne dit rien sur la session : on réessaie avant de conclure
+      user.value = await retryOnTransient(() => authFetch<User>('/auth/me'), {
+        retries: 2,
+        delayMs: 300,
+      })
     } catch (error) {
       // Identifiants/refresh token rejetés (400/401/403) : on repart déconnecté.
       // Une panne ou erreur serveur (5xx, réseau) ne doit pas vider une session valide.
@@ -134,5 +142,5 @@ export const useAuthStore = defineStore('auth', (): AuthStore => {
     await navigateTo('/')
   }
 
-  return { user, isLoggedIn, refreshCount, login, logout, fetchUser, authFetch }
+  return { user, isLoggedIn, hasTokens, refreshCount, login, logout, fetchUser, authFetch }
 })
