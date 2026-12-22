@@ -1,9 +1,10 @@
 # ChampaShop
 
-Vitrine en ligne de la boutique fictive **ChampaShop**, construite avec Nuxt 4, Vue 3 (`<script setup>`), TypeScript strict, Pinia et Vitest. Les données viennent de l'API [DummyJSON](https://dummyjson.com).
+Vitrine en ligne de la boutique fictive **ChampaShop**, construite avec Nuxt 4, Vue 3 (`<script setup>`), TypeScript strict, Pinia, Zod, Vitest et Playwright. Les données viennent de l'API [DummyJSON](https://dummyjson.com).
 
 - **Site en ligne** : https://champashop-psi.vercel.app (branche `main`, mise à jour à chaque release)
-- **Version actuelle** : v0.2.1 (semaine 2)
+- **Version** : v1.0.0 (semaine 3). L'historique des versions est dans [Conventions Git](#conventions-git) et dans les [GitHub Releases](https://github.com/RahmanTurkmen/ChampaShop/releases).
+- **Accessibilité** : [`docs/accessibilite.md`](docs/accessibilite.md) (audit) et [`docs/lighthouse/`](docs/lighthouse/README.md) (12 rapports Lighthouse, tous à 100)
 
 ## Sommaire
 
@@ -13,9 +14,10 @@ Vitrine en ligne de la boutique fictive **ChampaShop**, construite avec Nuxt 4, 
 4. [Fonctionnalités](#fonctionnalités)
 5. [Architecture](#architecture)
 6. [Choix techniques](#choix-techniques)
-7. [Conventions Git](#conventions-git)
-8. [Répartition des rôles](#répartition-des-rôles)
-9. [Usage de l'IA](#usage-de-lia)
+7. [Accessibilité et rapports Lighthouse](#accessibilité-et-rapports-lighthouse)
+8. [Conventions Git](#conventions-git)
+9. [Répartition des rôles](#répartition-des-rôles)
+10. [Usage de l'IA](#usage-de-lia)
 
 ## Installation
 
@@ -27,6 +29,8 @@ cd ChampaShop
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+Pour lancer les tests de bout en bout, il faut en plus télécharger le navigateur de Playwright une fois (`npx playwright install chromium`) : voir [Tests de bout en bout](#tests-de-bout-en-bout-playwright). Les mesures Lighthouse ont besoin de Chrome installé sur la machine : voir [`docs/lighthouse/README.md`](docs/lighthouse/README.md).
 
 Variables d'environnement facultatives (fichier `.env`, jamais commité) :
 
@@ -49,9 +53,14 @@ Variables d'environnement facultatives (fichier `.env`, jamais commité) :
 | `npm run typecheck` | Vérification TypeScript stricte (`nuxt typecheck`) |
 | `npm run test` | Tests unitaires Vitest |
 | `npm run test:e2e` | Tests de bout en bout Playwright sur le build de production (voir ci-dessous) |
+| `npm run lighthouse` | Mesure l'accessibilité de 12 pages avec Lighthouse et écrit les rapports dans `docs/lighthouse/` (voir [Accessibilité et rapports Lighthouse](#accessibilité-et-rapports-lighthouse)) |
 | `npm run test:coverage` | Tests + couverture de `app/utils/` (échec si `utils/promotions.ts` passe sous 90 % en lignes, branches ou fonctions) |
 
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance sur chaque Pull Request deux jobs : `Lint, typecheck, tests, build` (`install → lint → typecheck → test:coverage → build`, vérification obligatoire des branches protégées) et `Tests de bout en bout (Playwright)` (voir ci-dessous).
+La CI GitHub Actions lance sur chaque Pull Request trois jobs :
+
+- `Lint, typecheck, tests, build` (`.github/workflows/ci.yml` : `install → lint → typecheck → test:coverage → build`), **la seule vérification obligatoire des branches protégées** ;
+- `Tests de bout en bout (Playwright)` (`ci.yml`, voir ci-dessous) ;
+- `Lighthouse accessibilité ≥ 95` (`.github/workflows/lighthouse.yml`, voir [Accessibilité et rapports Lighthouse](#accessibilité-et-rapports-lighthouse)).
 
 ### Tests de bout en bout (Playwright)
 
@@ -69,7 +78,8 @@ npm run test:e2e
 - Les tests ont besoin d'Internet : le serveur Nuxt appelle l'API DummyJSON pendant le rendu. **`page.route()` ne peut intercepter que les requêtes du navigateur**, pas celles du serveur Nuxt : c'est pourquoi la fusion du panier à la connexion est faite côté navigateur (issue #45).
 - Les tests ouvrent les pages avec `gotoHydrated()` (`tests/e2e/helpers.ts`) : le HTML du serveur est visible avant que Vue soit hydraté, et agir à ce moment-là (envoyer un formulaire, cliquer) donne un résultat qui dépend de la vitesse de la machine. Sans cette attente, deux tests échouaient au premier lancement.
 - En CI, le navigateur est mis en cache et, en cas d'échec, le rapport (`playwright-report/`) est publié en artefact du job.
-- Le job `e2e` n'est pas encore une vérification obligatoire des branches protégées : cette décision est prise en fin de semaine 3, après le test du parcours complet (T3).
+- Les jobs Playwright et Lighthouse ne sont pas des vérifications obligatoires des branches protégées : ce réglage appartient au propriétaire du dépôt. Une PR dont l'un d'eux échoue ne devrait pas être mergée.
+- Ce qui est testé : `tests/e2e/smoke.spec.ts` (pages principales) et `tests/e2e/checkout.spec.ts` (parcours complet invité → connexion → fusion du panier → commande confirmée, au clavier seul, plus les erreurs : identifiants invalides, coordonnées vides, échec de l'envoi avec retour du focus sur « Réessayer »).
 
 ## Déploiement
 
@@ -90,6 +100,10 @@ Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 | F5 | Authentification DummyJSON, page protégée, refresh « single-flight » | `/connexion`, `/compte` |
 | F6 | Comparateur : bouton « Comparer » (3 produits maximum, annoncé en `aria-live`), barre « Comparer (n/3) », page partageable, tableau comparatif accessible | `/comparer?ids=…`, `app/utils/compare.ts`, `app/utils/compareTable.ts` |
 | F7 | Produits vus récemment (10 maximum, sans doublon), rendus côté serveur, bouton « Effacer l'historique » | accueil, `/produits/[id]`, `app/utils/recentlyViewed.ts` |
+| F8 | Avis clients sur la fiche produit : tri (date, note), filtre par note, histogramme des notes en SVG qui sert aussi de filtre, état dans l'URL, e-mail des auteurs jamais envoyé au navigateur | `/produits/[id]`, `app/utils/reviews.ts`, `ReviewList.vue`, `ReviewHistogram.vue` |
+| F9a, F9b | Fusion des paniers : à la connexion, le panier du visiteur (cookie) et celui du compte (`GET /carts/user/{id}`) sont fusionnés, quantité plafonnée au stock, message annoncé | `/connexion`, `app/utils/cart.ts` (`mergeCarts`), `app/stores/cart.ts` |
+| F9c | Tunnel de commande en 5 étapes (panier, connexion, coordonnées, livraison et paiement, confirmation), étape dans l'URL (`?etape=`), focus sur le titre de chaque étape | `/commande`, `app/utils/checkout.ts` |
+| F9d | Coordonnées de livraison validées avec Zod, récapitulatif des erreurs accessible, pré-remplissage depuis le profil | `app/utils/shipping.ts`, `ShippingForm.vue` |
 | F9e | Commande : livraison standard (tarif du moteur de promotions), paiement fictif (carte ou virement, aucun numéro demandé), confirmation avec numéro de commande. **`POST /carts/add` est simulé par DummyJSON : rien n'est enregistré** et le panier n'est vidé qu'après la réponse | `/commande` |
 
 ## Architecture
@@ -98,17 +112,24 @@ Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 app/
 ├── assets/css/main.css      # Design tokens, mode sombre, styles communs
 ├── components/              # Composants d'affichage (props/emits typés)
+│   └── checkout/            # Étapes du tunnel : StepCustomer, StepDelivery, StepConfirmation,
+│                            # ShippingForm, StepIndicator, OrderRecap
 ├── composables/             # useProductsApi (accès API), useDebouncedCallback, useRecentlyViewed
 ├── layouts/default.vue      # En-tête, navigation, lien d'évitement, barre du comparateur
 ├── middleware/auth.ts       # Protège /compte
 ├── pages/                   # Routage par fichiers
 ├── plugins/auth.ts          # Charge l'utilisateur pendant le rendu serveur
-├── stores/                  # Pinia : cart, auth, compare, recentlyViewed
-├── types/dummyjson.ts       # Types des réponses DummyJSON
-└── utils/                   # Logique métier pure (testée) : promotions, catalogue, panier,
-                             # compare, compareTable, recentlyViewed, category, ids…
+├── stores/                  # Pinia : cart, auth, compare, recentlyViewed, checkout
+├── types/                   # dummyjson.ts (réponses de l'API), shipping.ts (coordonnées)
+└── utils/                   # Logique métier pure (testée) : promotions, catalogue, panier
+                             # (mergeCarts), reviews, checkout, shipping (Zod), order, compare,
+                             # compareTable, recentlyViewed, category, ids…
 server/routes/sitemap.xml.ts # Sitemap dynamique
-tests/unit/                  # Tests Vitest
+tests/unit/                  # Tests Vitest (fonctions pures)
+tests/e2e/                   # Tests Playwright sur le build de production
+scripts/lighthouse/run.mjs   # Mesure Lighthouse des 12 pages (npm run lighthouse)
+docs/                        # accessibilite.md, lighthouse/ (rapports), ai-usage/ (journaux IA)
+.github/workflows/           # ci.yml (qualité + e2e), lighthouse.yml (seuil d'accessibilité)
 ```
 
 **Principes SOLID appliqués**
@@ -178,13 +199,47 @@ Le cookie `champashop_cart` ne contient que `[{ id, qty }]`, soit environ 20 oct
 - **Tester** : lancer `NUXT_PUBLIC_AUTH_EXPIRES_IN_MINS=1 npm run dev`, se connecter, attendre 1 minute, puis cliquer sur « Tester 3 requêtes simultanées » dans `/compte` (bouton affiché uniquement en mode développement). Le résultat affiche « 1 appel à /auth/refresh ».
 - Le paramètre `?redirect=` n'accepte que des chemins internes (`safeRedirectPath`) pour éviter les redirections ouvertes.
 
+### Avis clients (F8)
+
+- **Tri et filtre dans l'URL, sans appel réseau** : les avis arrivent avec le produit (`product.reviews`). L'état est dans `?avis_tri=note_desc&avis_notes=4,5` (préfixe `avis_` pour ne pas entrer en collision avec un autre paramètre) et la liste affichée est calculée dans le navigateur par `sortReviews` et `filterReviews` (fonctions pures qui renvoient une copie : le tableau d'origine, partagé avec le reste de la page, n'est jamais modifié). Un lien partagé donne donc la même vue.
+- **RGPD : l'e-mail est retiré avant le rendu** : `toPublicReview` recopie les seuls champs voulus (note, commentaire, date, nom). Si l'API ajoutait un champ personnel un jour, il ne partirait pas non plus au navigateur. L'adresse n'apparaît ni dans le HTML ni dans `__NUXT_DATA__`.
+- **Pourcentages de l'histogramme : méthode du plus fort reste** : arrondir chaque pourcentage séparément ne garantit pas un total de 100 % (trois notes à 1 avis donnent 33 + 33 + 33 = 99 %). On arrondit à l'entier inférieur, puis on distribue les points manquants aux plus grandes parties décimales. Les cinq barres totalisent toujours 100 %.
+- **Histogramme en SVG fait main** : pas de bibliothèque de graphiques pour cinq barres. Chaque barre est un bouton (`aria-pressed`) qui active le filtre de la note, et ses valeurs sont écrites en texte (« 19 avis, 37 % »), pas seulement portées par la longueur de la barre.
+
+### Fusion du panier à la connexion (F9a, F9b)
+
+- `mergeCarts` est une fonction pure. Un produit présent des deux côtés garde la **plus grande** des deux quantités, pas la somme : les deux paniers expriment souvent la même intention (commencé connecté, repris en invité) et additionner les doublerait à chaque connexion. Toute quantité est plafonnée au stock.
+- Si le stock d'un produit n'a pas pu être chargé (échec réseau), la fusion n'a pas lieu et le panier du visiteur reste tel quel : mieux vaut ne rien fusionner que perdre des articles. Un produit disparu de l'API (404) est ignoré sans bloquer les autres. La connexion réussit toujours, et le résultat est annoncé à l'écran.
+- **La fusion se fait dans le navigateur**, juste après la connexion, et non pendant le rendu serveur : un rechargement ne refusionne pas, et Playwright peut simuler le panier du compte avec `page.route()` (qui ne voit que les requêtes du navigateur).
+
+### Tunnel de commande (F9c à F9e)
+
+- **L'étape est dans l'URL** (`/commande?etape=3`), mais on ne peut jamais afficher une étape sans avoir les données qu'elle suppose : `highestAllowedStep` renvoie l'étape la plus avancée permise (panier vide → 1, pas connecté → 2, pas de coordonnées → 3…) et `resolveStep` y ramène toute URL trop optimiste. `?etape=4` après un rechargement renvoie donc à l'étape 3, ce qui est voulu.
+- **Données personnelles hors cookie** : adresse et téléphone restent dans le store Pinia `checkout`, en mémoire. Un cookie est envoyé au serveur à chaque requête, ce qu'on ne veut pas pour des coordonnées. Le panier, lui, ne contient que `{ id, qty }`.
+- **Zod pour les coordonnées** : `validateShipping` accepte `unknown`, nettoie les espaces, normalise le téléphone français (« +33 6 12… » → `0612…`) et renvoie un seul message en français par champ, jamais d'exception. Le récapitulatif des erreurs liste les champs dans l'ordre du formulaire, pour que l'ordre de lecture et l'ordre de tabulation soient les mêmes.
+- **Focus et titres** : à chaque changement d'étape le focus va sur le `<h1>` de l'étape et le titre de la page devient « Étape n sur 5 ». Après une erreur d'envoi, le focus reste sur le bouton « Réessayer », et il va sur le titre de confirmation après un succès.
+- **Commande fictive** : le stock est revérifié juste avant l'envoi (`findStockProblems`) et le panier affiché est mis à jour si une quantité dépasse. `POST /carts/add` est simulé par DummyJSON : rien n'est enregistré. Aucun numéro de carte n'est demandé ni envoyé.
+
+### Stratégie de test
+
+- **Vitest** pour la logique : toute la logique métier est dans `app/utils/` en fonctions pures, sans Vue ni Nuxt, donc testée seule (318 tests). La couverture de `utils/promotions.ts` doit rester d'au moins 90 % (lignes, branches, fonctions), sinon la CI échoue.
+- **Playwright** pour le parcours : ce que les tests unitaires ne voient pas (rendu serveur, hydratation, cookies, focus, enchaînement connexion → fusion → commande). Il tourne sur le **build de production**, car c'est ce qui est déployé.
+- **Lighthouse** pour l'accessibilité mécanique, **à la main** pour le reste (clavier, lecteur d'écran) : voir la section suivante.
+
 ### Référencement
 
 `useSeoMeta` sur chaque page (titre, description, Open Graph avec image sur la fiche produit), `lang="fr"`, sitemap dynamique (`/sitemap.xml`), `robots.txt`, pages privées en `noindex`, vraies 404.
 
 ### Accessibilité
 
-Lien d'évitement, focus visible, libellés sur tous les champs, `aria-live` pour les résultats et messages, cibles de 44 px minimum, respect de `prefers-reduced-motion`, mode sombre automatique.
+Lien d'évitement, focus visible, libellés sur tous les champs, `aria-live` pour les résultats et messages, cibles de 44 px minimum, respect de `prefers-reduced-motion`, mode sombre automatique. Le détail de l'audit est dans la section suivante.
+
+## Accessibilité et rapports Lighthouse
+
+- **[`docs/accessibilite.md`](docs/accessibilite.md)** : l'audit de la semaine 3. Il sépare ce qui est mesuré par script (propriétés des pages, parcours de la touche Tab sur 9 écrans, contrastes), ce qui est testé à la main (parcours clavier, NVDA) et ce qui reste à faire, avec les problèmes trouvés et la correction de chacun (cible du logo trop petite, focus perdu après une erreur d'envoi, contraste de l'anneau de focus).
+- **[`docs/lighthouse/`](docs/lighthouse/README.md)** : un rapport `.html` par page et `scores.json`. Les 12 pages mesurées sont à **100** (objectif : 95) : 6 pages publiques (accueil, catalogue, fiche produit, comparateur, panier, connexion) et les 6 écrans du tunnel connecté (étapes 1 à 5, plus la commande confirmée). Les mesures se refont avec `npm run lighthouse` (identifiants du compte de démo dans `LH_USERNAME` et `LH_PASSWORD` pour le tunnel).
+- **Lighthouse CI** : le job `Lighthouse accessibilité ≥ 95` remesure les 6 pages publiques sur chaque PR (3 exécutions, médiane) et échoue sous 0,95.
+- **Un score ne suffit pas** : Lighthouse ne dit rien de l'ordre de tabulation, de l'endroit où va le focus après une action ni de ce que dit un lecteur d'écran. Le parcours clavier et le test NVDA se font à la main, et `docs/accessibilite.md` indique ce qui a été fait ou non.
 
 ## Conventions Git
 
@@ -221,6 +276,8 @@ git push -u origin feature/<n°>-<desc>
 
 **Ordre des branches (semaine 2)** : sélection du comparateur (F6) → vus récemment (F7) → page `/comparer` → tableau comparatif → release v0.2.0. La page `/comparer` réutilise les fonctions de sélection de la première branche, et le tableau s'ajoute à la page. Le hotfix de l'issue #29 s'est intercalé à la fin, à partir du tag `v0.1.0`.
 
+**Ordre des branches (semaine 3)** : les fonctions pures d'abord (avis F8a, fusion F9a), puis les écrans qui s'appuient dessus (avis F8b et F8c, connexion F9b, tunnel F9c à F9e, où chaque étape reprend la précédente), puis ce qui vérifie l'ensemble (couverture T1, Playwright T2 et T3, audit d'accessibilité A1, Lighthouse L1), enfin le README et la release `release/v1.0.0`. La release se fait en dernier : une fois tout mergé dans `develop`, on crée la branche, on passe la version à 1.0.0, on écrit le CHANGELOG, la PR vers `main` est relue, puis on pose le tag `v1.0.0` et on publie la GitHub Release.
+
 **Hotfix et versions**
 
 | Version | Contenu |
@@ -229,16 +286,17 @@ git push -u origin feature/<n°>-<desc>
 | `v0.1.1` | Hotfix #29 (libellé de catégorie) dans le fil d'Ariane et le panier. Le tag pointe sur le commit fait avant la review : il contient encore un reformatage Prettier sans effet sur l'affichage (mais avec 2 avertissements ESLint) et n'a pas la correction du tableau du comparateur, qui n'existe pas en v0.1.0 |
 | `v0.2.0` | Semaine 2 : comparateur (F6) et produits vus récemment (F7) |
 | `v0.2.1` | Version complète du correctif #29 (fil d'Ariane, panier et tableau du comparateur), lien du site corrigé |
+| `v1.0.0` | Semaine 3 : avis clients (F8), tunnel de commande et fusion des paniers (F9), tests Playwright, audit d'accessibilité et rapports Lighthouse. Publiée depuis `release/v1.0.0` |
 
 Le hotfix part du tag `v0.1.0` (et non de `develop`) pour que le travail en cours n'arrive pas en production. Un tag publié n'est jamais déplacé : quand il manquait une partie du correctif, nous avons publié une nouvelle version.
 
 ## Répartition des rôles
 
-| Membre | Domaine | Issues (semaine 1) | Issues (semaine 2) |
-| --- | --- | --- | --- |
-| Rahman | Socle technique et sécurité : installation, qualité et CI, déploiement, authentification (F5), historique | Modules, CI/qualité, F5 | Vus récemment (F7), hotfix #29, release v0.2.1 |
-| Théo | Parcours produit : catalogue (F1), fiche produit et référencement (F2), documentation, comparaison | F1, F2, README | Page `/comparer` et tableau comparatif (F6) |
-| Adam | Achat : moteur de promotions (F4), panier (F3), sélection du comparateur, releases | F4, F3, release v0.1.0 | Sélection du comparateur (F6), release v0.2.0 |
+| Membre | Domaine | Issues (semaine 1) | Issues (semaine 2) | Issues (semaine 3) |
+| --- | --- | --- | --- | --- |
+| Rahman | Socle technique et sécurité : installation, qualité et CI, déploiement, authentification (F5), tests de bout en bout, accessibilité | Modules, CI/qualité, F5 | Vus récemment (F7), hotfix #29, release v0.2.1 | #47 tunnel (F9c), #49 Playwright en CI, #51 livraison, paiement et confirmation (F9e), #52 parcours e2e, #53 audit d'accessibilité, #55 README final |
+| Théo | Parcours produit : catalogue (F1), fiche produit et référencement (F2), avis, documentation | F1, F2, README | Page `/comparer` et tableau comparatif (F6) | #42 fonctions pures des avis (F8a), #44 section d'avis (F8b), #46 histogramme (F8c), #50 coordonnées avec Zod (F9d) |
+| Adam | Achat : moteur de promotions (F4), panier (F3), fusion des paniers, qualité, releases | F4, F3, release v0.1.0 | Sélection du comparateur (F6), release v0.2.0 | #43 fusion des paniers (F9a), #45 panier du compte (F9b), #48 seuils de couverture (T1), #54 rapports Lighthouse (L1), #56 release v1.0.0 |
 
 Chaque PR est relue par un autre membre de l'équipe.
 
