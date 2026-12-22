@@ -22,7 +22,9 @@ export function useCartRemovalFocus(
   const cart = useCartStore()
 
   watch(
-    () => cart.lines.map((line) => line.id),
+    // Les <li> sont construits depuis `displayLines` (lignes dont le produit est chargé) et non
+    // depuis `lines` : l'index calculé doit correspondre aux <li> affichés.
+    () => cart.displayLines.map((line) => line.product.id),
     (after, before) => {
       const target = focusAfterRemoval(before, after)
       if (!target || !focusWasLost()) return
