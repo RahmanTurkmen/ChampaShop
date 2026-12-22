@@ -97,7 +97,7 @@ Le site est hébergé sur **Vercel**, relié au dépôt GitHub :
 | F2 | Fiche produit : galerie, stock, garantie, livraison, SEO, vraie 404 | `/produits/[id]` |
 | F3 | Panier Pinia persisté en cookie, contrôle du stock | `/panier` |
 | F4 | Moteur de promotions (fonction pure, 8 scénarios testés) | `app/utils/promotions.ts` |
-| F5 | Authentification DummyJSON, page protégée, refresh « single-flight » | `/connexion`, `/compte` |
+| F5 | Authentification DummyJSON, page protégée, refresh « single-flight » | `/connexion`, `/compte`, `/commande` |
 | F6 | Comparateur : bouton « Comparer » (3 produits maximum, annoncé en `aria-live`), barre « Comparer (n/3) », page partageable, tableau comparatif accessible | `/comparer?ids=…`, `app/utils/compare.ts`, `app/utils/compareTable.ts` |
 | F7 | Produits vus récemment (10 maximum, sans doublon), rendus côté serveur, bouton « Effacer l'historique » | accueil, `/produits/[id]`, `app/utils/recentlyViewed.ts` |
 | F8 | Avis clients sur la fiche produit : tri (date, note), filtre par note, histogramme des notes en SVG qui sert aussi de filtre, état dans l'URL, e-mail des auteurs jamais envoyé au navigateur | `/produits/[id]`, `app/utils/reviews.ts`, `ReviewList.vue`, `ReviewHistogram.vue` |
@@ -116,7 +116,7 @@ app/
 │                            # ShippingForm, StepIndicator, OrderRecap
 ├── composables/             # useProductsApi (accès API), useDebouncedCallback, useRecentlyViewed
 ├── layouts/default.vue      # En-tête, navigation, lien d'évitement, barre du comparateur
-├── middleware/auth.ts       # Protège /compte
+├── middleware/auth.ts       # Protège /compte et /commande
 ├── pages/                   # Routage par fichiers
 ├── plugins/auth.ts          # Charge l'utilisateur pendant le rendu serveur
 ├── stores/                  # Pinia : cart, auth, compare, recentlyViewed, checkout

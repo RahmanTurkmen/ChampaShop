@@ -7,7 +7,7 @@ Compte rendu de l'audit de la semaine 3 (issue #53). Ce document sépare ce qui 
 | Contrôle | Outil | État |
 |---|---|---|
 | `lang`, titre unique, `<h1>` unique, hiérarchie des titres, `alt`, `<main>`, lien d'évitement, taille des cibles, contraste | Script Playwright (hors dépôt) sur le build de production, pages `/`, `/produits`, `/produits/1`, `/panier`, `/comparer`, `/connexion`, en thème clair **et** sombre | Fait |
-| Tunnel de commande : focus sur le `<h1>` de chaque étape, remplissage au clavier seul, récapitulatif d'erreurs avec focus, message d'erreur de connexion | Test e2e `tests/e2e/checkout.spec.ts` (CI), sélecteurs `getByRole` / `getByLabel` uniquement | Fait pour le **parcours réussi** et les erreurs de formulaire ; l'**échec de l'envoi** de la commande n'est pas encore couvert par le test e2e (voir problème n°2) |
+| Tunnel de commande : focus sur le `<h1>` de chaque étape, remplissage au clavier seul, récapitulatif d'erreurs avec focus, message d'erreur de connexion | Test e2e `tests/e2e/checkout.spec.ts` (CI), sélecteurs `getByRole` / `getByLabel` uniquement | Fait pour le **parcours réussi**, les erreurs de formulaire et l'**échec de l'envoi** de la commande (focus sur « Réessayer », voir problème n°2 ; test ajouté dans le commit `19fa1ea`) |
 | Parcours clavier de toutes les pages : ordre de tabulation, pas de piège, focus visible (existence du style et contraste) | Script Playwright qui envoie de **vraies touches** Tab dans Chromium (Windows 11, Chromium 1255) sur le build de production, 9 écrans, panier et comparateur remplis | Fait (voir tableau) |
 | Parcours clavier **par une personne**, à la main : est-ce que l'ordre est naturel, le focus bien visible à l'œil sur chaque fond ? | Navigateur + clavier, souris ignorée | **À faire** |
 | Lecteur d'écran (NVDA ou VoiceOver) : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » | NVDA sous Windows | **À faire** |
@@ -63,7 +63,6 @@ Honnêteté : trois défauts réels trouvés en tout. Le n°1 et le n°3 l'ont �
 - **Étoiles de notation** : l'étoile pleine (≈ 3,1:1) et surtout l'étoile vide (≈ 1,5:1 en clair, ≈ 1,7:1 en sombre) sont peu contrastées. Elles sont masquées aux technologies d'assistance (`aria-hidden`) et la note est répétée en texte (« 4,2/5 » et « Note : 4,2 sur 5 »), donc l'information n'est pas perdue ; mais un utilisateur malvoyant ne distingue pas bien les étoiles vides. Pas corrigé : à décider avec l'équipe (changer la couleur de `.rating__empty`).
 - **Stock** : la quantité maximale vient de la page chargée ; elle est revérifiée au moment de commander (voir la PR #73), pas pendant la saisie.
 - Aucun test automatique de contraste n'est lancé en CI.
-- Le test e2e ne couvre pas l'échec de l'envoi au clavier (focus sur « Réessayer ») : à ajouter dans la PR #74.
 
 ## À faire avant la release
 
