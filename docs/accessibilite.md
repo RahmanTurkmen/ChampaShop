@@ -9,6 +9,7 @@ Compte rendu de l'audit de la semaine 3 (issue #53). Ce document sépare ce qui 
 | `lang`, titre unique, `<h1>` unique, hiérarchie des titres, `alt`, `<main>`, lien d'évitement, taille des cibles, contraste | Script Playwright (hors dépôt) sur le build de production, pages `/`, `/produits`, `/produits/1`, `/panier`, `/comparer`, `/connexion`, en thème clair **et** sombre | Fait |
 | Tunnel de commande : focus sur le `<h1>` de chaque étape, remplissage au clavier seul, récapitulatif d'erreurs avec focus, message d'erreur de connexion | Test e2e `tests/e2e/checkout.spec.ts` (CI), sélecteurs `getByRole` / `getByLabel` uniquement | Fait pour le **parcours réussi**, les erreurs de formulaire et l'**échec de l'envoi** de la commande (focus sur « Réessayer », voir problème n°2 ; test ajouté dans le commit `19fa1ea`) |
 | Parcours clavier de toutes les pages : ordre de tabulation, pas de piège, focus visible (existence du style et contraste) | Script Playwright qui envoie de **vraies touches** Tab dans Chromium (Windows 11, Chromium 1255) sur le build de production, 9 écrans, panier et comparateur remplis | Fait (voir tableau) |
+| Parcours clavier de tout le site avec de vraies touches, dans Chrome, thème sombre, build de production de `develop` (22/12) : ordre, pièges, annonces `aria-live`, tunnel complet | **Assistant IA** qui pilote Chrome (pas une personne à la main) | **Fait**, voir « Parcours clavier dans Chrome » |
 | Parcours clavier **par une personne**, à la main : est-ce que l'ordre est naturel, le focus bien visible à l'œil sur chaque fond ? | Navigateur + clavier, souris ignorée | **À faire** |
 | Lecteur d'écran (NVDA ou VoiceOver) : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » | NVDA sous Windows | **À faire** |
 
@@ -45,6 +46,21 @@ Pages ouvertes avec un panier de 3 articles et 2 produits dans le comparateur, u
 
 Le script signale des « retours en arrière » dans le catalogue : ce sont des faux positifs (passage à la ligne suivante de la grille).
 
+## Parcours clavier dans Chrome (assistant IA, 22/12)
+
+Ce parcours a été fait par un **assistant IA qui pilote Chrome avec de vraies touches**, pas par une personne à la main. Contexte : build de production de `develop`, thème sombre, 22/12. **NVDA n'a pas été testé.**
+
+OK partout :
+- lien d'évitement en premier, ordre de tabulation logique, aucun piège clavier ;
+- annonces `aria-live` : ajout au panier, « Comparateur plein », retrait du comparateur, filtre d'avis ;
+- histogramme des avis entièrement utilisable au clavier ;
+- tunnel complet : focus sur le titre « Étape n sur 5 » à chaque étape, récapitulatif d'erreurs focalisé avec des liens vers les champs, `aria-invalid`, choix du paiement aux flèches, focus sur « Commande n° … confirmée ».
+
+Défauts trouvés : n°4, n°5 et n°6 du tableau ci-dessous. Remarques mineures, **non corrigées** :
+- « + » et « − » du panier ne sont pas annoncés ;
+- les messages du comparateur restent affichés d'une page à l'autre ;
+- à la confirmation, « votre commande est enregistrée » contredit l'encadré « rien n'est réellement enregistré ».
+
 ## Problèmes trouvés → corrections
 
 | # | Problème | Correction |
@@ -52,8 +68,11 @@ Le script signale des « retours en arrière » dans le catalogue : ce sont des 
 | 1 | Le lien du logo « ChampaShop » faisait 144 × **34 px** : sous la cible de 44 px demandée par le sujet, sur toutes les pages | `min-height: 44px` et `inline-flex` sur `.logo` (`app/layouts/default.vue`). Mesure après correction : plus aucune cible de moins de 44 px sur les 6 pages, en clair et en sombre |
 | 2 | Étape 5 : après une erreur d'envoi de la commande, le focus tombait sur `<body>` (le bouton « Confirmer » disparaissait, puis « Réessayer » passait en `disabled`) : l'utilisateur au clavier devait repartir du haut de la page. Trouvé par Théo au clavier en relisant la PR #73 | Un seul bouton qui reste dans la page (« Confirmer », « Envoi en cours… », « Réessayer ») avec `aria-disabled` au lieu de `disabled`, garde contre le double envoi dans `submitOrder()`. Corrigé dans la PR #73 (commit `bc31fb8`) ; vérifié sur le build : focus conservé après chaque échec, un seul envoi avec trois Entrée |
 | 3 | **Contraste du focus insuffisant en thème clair** : l'anneau ambre `#f59e0b` ne faisait que 2,05 à 2,15:1 sur les fonds `#f8fafc` / `#ffffff` / `#f1f5f9`, sous les 3:1 demandés pour un indicateur de focus (WCAG 1.4.11). Invisible pour un script qui vérifie seulement qu'un style existe : trouvé en calculant le contraste de l'anneau | `--focus-ring` passe à `#b45309` (4,6 à 5:1 sur ces fonds) en thème clair ; le thème sombre garde `#f59e0b` (6,8 à 8,8:1). `app/assets/css/main.css`, vérifié dans les deux thèmes avec le style calculé de l'élément focalisé |
+| 4 | Catalogue : le focus des cartes était invisible, `overflow: hidden` coupait l'anneau dessiné à l'extérieur du lien. Trouvé au parcours clavier dans Chrome (22/12) | L'anneau est dessiné sur la carte entière avec `.product:has(.product__link:focus-visible)` (`ProductCard.vue`). Corrigé dans la PR #81 |
+| 5 | Panier et étape 1 du tunnel : « Supprimer », « − » à 1 et « Vider le panier » faisaient disparaître le bouton activé et le focus tombait sur `<body>`. Trouvé au même parcours | `focusAfterRemoval` (fonction pure, testée) et `useCartRemovalFocus` : le focus va sur le lien de la ligne suivante, ou sur le titre si le panier est vide, seulement s'il a été perdu. Corrigé dans la PR #81 |
+| 6 | Pagination du catalogue : après « Suivant », le focus reste sur le bouton et le changement de page n'est pas annoncé | **Pas corrigé.** Piste : annoncer « Page n sur N » dans une zone `role="status"` |
 
-Honnêteté : trois défauts réels trouvés en tout. Le n°1 et le n°3 l'ont été par des mesures, le n°2 à la main par un relecteur, ce qui montre ce que le script ne voit pas. Les formulaires, les étapes du tunnel et le lien d'évitement avaient déjà été corrigés pendant les revues des PR #65, #67, #68 et #71 (`role="group"`, `aria-current="step"`, focus sur le titre). Le parcours à la main et NVDA, une fois faits, trouveront probablement davantage : le tableau sera à compléter.
+Honnêteté : six défauts réels trouvés en tout, dont un seul reste à corriger (n°6). Le n°1 et le n°3 l'ont été par des mesures, le n°2 à la main par un relecteur, les n°4 à n°6 par le parcours clavier de l'assistant IA, ce qui montre ce que le script ne voit pas. Les formulaires, les étapes du tunnel et le lien d'évitement avaient déjà été corrigés pendant les revues des PR #65, #67, #68 et #71 (`role="group"`, `aria-current="step"`, focus sur le titre). Le parcours à la main et NVDA, une fois faits, trouveront probablement davantage : le tableau sera à compléter.
 
 **Note sur un défaut de test** (hors tableau, qui ne liste que des défauts du site) : en écrivant le test e2e des coordonnées vides, `getByLabel(/^Nom/)` visait encore « Nom d'utilisateur » de la page de connexion, car l'URL change avant que la page du tunnel soit affichée. Corrigé en attendant le titre de l'étape (`tests/e2e/checkout.spec.ts`). À retenir : un changement d'URL ne signifie pas que la page est prête.
 
@@ -68,5 +87,6 @@ Honnêteté : trois défauts réels trouvés en tout. Le n°1 et le n°3 l'ont �
 
 - [ ] Parcours clavier **à la main par une personne** : accueil, catalogue (recherche, filtres, pagination), fiche produit (galerie, avis, histogramme), panier, comparateur, tunnel complet ; noter ordre de tabulation et focus visible, nom et date
 - [ ] Test NVDA : annonce des étapes du tunnel, erreurs de formulaire, message de fusion du panier, graphique d'avis, « Comparateur plein »
-- [ ] Compléter le tableau des problèmes avec ce qui est trouvé, avec la PR ou le commit de chaque correction
-- [ ] Matériel et logiciels utilisés (navigateur, version de NVDA) : à renseigner ici une fois les tests faits
+- [x] Parcours clavier dans Chrome avec de vraies touches, mené par un assistant IA (22/12) : résultats ci-dessus. **Ce n'est pas le parcours à la main de la case précédente**
+- [ ] Compléter le tableau des problèmes avec ce que NVDA et le parcours à la main trouveront (n°4 à n°6 ajoutés ; la PR #81 doit être mergée, le n°6 corrigé ou assumé)
+- [ ] Matériel et logiciels utilisés : parcours IA dans Chrome (version non relevée), build de production de `develop`, thème sombre, 22/12. Reste à renseigner : version de NVDA et navigateur du test à la main
