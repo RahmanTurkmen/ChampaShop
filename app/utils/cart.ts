@@ -280,3 +280,20 @@ export function prepareLoginMerge(
   const lines = mergeCarts(guestLines, accountLines, stockById)
   return { lines, summary: describeMerge(guestLines, accountLines, lines) }
 }
+
+/** Où placer le focus quand une ligne du panier disparaît (son bouton disparaît avec elle). */
+export type FocusAfterRemoval = { kind: 'line'; index: number } | { kind: 'heading' }
+
+/**
+ * Compare les identifiants des lignes avant et après un changement.
+ * - Aucune ligne retirée : `null` (rien à faire).
+ * - Sinon : la ligne qui prend la place de la première ligne retirée, ou la dernière s'il n'y en a
+ *   plus après ; s'il ne reste aucune ligne, le titre de la page.
+ */
+export function focusAfterRemoval(before: number[], after: number[]): FocusAfterRemoval | null {
+  const remaining = new Set(after)
+  const removedIndex = before.findIndex((id) => !remaining.has(id))
+  if (removedIndex === -1) return null
+  if (after.length === 0) return { kind: 'heading' }
+  return { kind: 'line', index: Math.min(removedIndex, after.length - 1) }
+}
