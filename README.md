@@ -222,7 +222,7 @@ Le cookie `champashop_cart` ne contient que `[{ id, qty }]`, soit environ 20 oct
 
 ### Stratégie de test
 
-- **Vitest** pour la logique : toute la logique métier est dans `app/utils/` en fonctions pures, sans Vue ni Nuxt, donc testée seule (318 tests). La couverture de `utils/promotions.ts` doit rester d'au moins 90 % (lignes, branches, fonctions), sinon la CI échoue.
+- **Vitest** pour la logique : toute la logique métier est dans `app/utils/` en fonctions pures, sans Vue ni Nuxt, donc testée seule (plus de 300 tests). La couverture de `utils/promotions.ts` doit rester d'au moins 90 % (lignes, branches, fonctions), sinon la CI échoue.
 - **Playwright** pour le parcours : ce que les tests unitaires ne voient pas (rendu serveur, hydratation, cookies, focus, enchaînement connexion → fusion → commande). Il tourne sur le **build de production**, car c'est ce qui est déployé.
 - **Lighthouse** pour l'accessibilité mécanique, **à la main** pour le reste (clavier, lecteur d'écran) : voir la section suivante.
 
