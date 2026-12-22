@@ -5,6 +5,7 @@
 import type { Dimensions, PublicProduct } from '~/types/dummyjson'
 import { categoryLabel } from './category'
 import { formatPrice } from './money'
+import { formatRating } from './rating'
 import { discountBadge } from './stock'
 
 export type CompareRowKey =
@@ -93,7 +94,7 @@ const ROWS: RowDefinition[] = [
   {
     key: 'rating',
     label: 'Note',
-    text: (product) => `${product.rating.toFixed(1)} / 5`,
+    text: (product) => `${formatRating(product.rating)}/5`,
     best: { value: (product) => product.rating, rule: 'max', label: 'Meilleure note' },
   },
   {
