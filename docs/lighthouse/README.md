@@ -35,6 +35,8 @@ Les valeurs exactes de chaque mesure (date, version, navigateur, score, audits e
 | 11  | Tunnel 5 : confirmation (avant envoi) | atteint depuis l'étape 4        | snapshot   | **100** | [11-commande-5-confirmation.html](11-commande-5-confirmation.html)             |
 | 12  | Tunnel 5 : commande confirmée         | après « Confirmer la commande » | snapshot   | **100** | [12-commande-confirmee.html](12-commande-confirmee.html)                       |
 
+Code mesuré : la branche de la PR #78 au 16/12/2026. La seule modification de `develop` arrivée ensuite (#79) change la couleur de l'anneau de focus, ce que Lighthouse ne mesure pas : les scores restent valables. Le job Lighthouse CI remesure les pages publiques à chaque PR.
+
 Pour ouvrir un rapport : télécharger le fichier `.html` et l'ouvrir dans un navigateur (GitHub affiche le code source, pas la page).
 
 ## Méthode pour les pages du tunnel
