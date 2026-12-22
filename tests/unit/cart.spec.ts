@@ -6,6 +6,7 @@ import {
   checkQuantity,
   countItems,
   describeMerge,
+  focusAfterRemoval,
   mergeCarts,
   parseCartCookie,
   prepareLoginMerge,
@@ -478,5 +479,30 @@ describe('prepareLoginMerge', () => {
     prepareLoginMerge(Object.freeze(guestCopy), Object.freeze(accountCopy), products, new Set([C]))
     expect(guestCopy).toEqual(guest)
     expect(accountCopy).toEqual(account)
+  })
+})
+
+describe('focusAfterRemoval', () => {
+  it('ne fait rien si aucune ligne n\'a disparu (ajout, changement de quantité)', () => {
+    expect(focusAfterRemoval([1, 2], [1, 2])).toBeNull()
+    expect(focusAfterRemoval([1], [1, 2])).toBeNull()
+  })
+
+  it('vise la ligne qui prend la place de la ligne retirée', () => {
+    expect(focusAfterRemoval([1, 2, 3], [1, 3])).toEqual({ kind: 'line', index: 1 })
+    expect(focusAfterRemoval([1, 2, 3], [2, 3])).toEqual({ kind: 'line', index: 0 })
+  })
+
+  it('vise la nouvelle dernière ligne quand la dernière est retirée', () => {
+    expect(focusAfterRemoval([1, 2, 3], [1, 2])).toEqual({ kind: 'line', index: 1 })
+  })
+
+  it('vise le titre quand le panier devient vide (dernière ligne ou « Vider le panier »)', () => {
+    expect(focusAfterRemoval([1], [])).toEqual({ kind: 'heading' })
+    expect(focusAfterRemoval([1, 2, 3], [])).toEqual({ kind: 'heading' })
+  })
+
+  it('se règle sur la première ligne retirée si plusieurs disparaissent', () => {
+    expect(focusAfterRemoval([1, 2, 3, 4], [1, 4])).toEqual({ kind: 'line', index: 1 })
   })
 })

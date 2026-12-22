@@ -79,6 +79,10 @@ useSeoMeta({ robots: 'noindex' })
 
 // À chaque changement d'étape, le focus va sur le titre pour que le lecteur d'écran l'annonce
 const heading = ref<HTMLHeadingElement | null>(null)
+
+// Étape 1 : le focus ne doit pas tomber sur <body> quand une ligne du panier disparaît
+const linesList = ref<HTMLUListElement | null>(null)
+useCartRemovalFocus(linesList, heading)
 watch(step, async () => {
   await nextTick()
   heading.value?.focus()
@@ -94,7 +98,7 @@ watch(step, async () => {
     <section v-if="step === 1" aria-label="Récapitulatif du panier">
       <p v-if="cart.notice" class="cart__notice" role="status">{{ cart.notice }}</p>
       <div class="checkout__cart">
-        <ul class="checkout__lines">
+        <ul ref="linesList" class="checkout__lines">
           <CartLineItem
             v-for="line in cart.displayLines"
             :key="line.product.id"
