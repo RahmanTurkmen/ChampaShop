@@ -50,6 +50,16 @@ export interface Product {
   thumbnail: string
 }
 
+/**
+ * Avis sans l'adresse e-mail de son auteur (RGPD). L'e-mail est retiré dès la réception
+ * (`toPublicReview` dans `utils/reviews.ts`) : il n'arrive jamais jusqu'au HTML ni au JSON
+ * `__NUXT_DATA__` envoyé au navigateur.
+ */
+export type PublicReview = Omit<Review, 'reviewerEmail'>
+
+/** Produit renvoyé par `useProductsApi().getProduct` : ses avis sont des `PublicReview`. */
+export type PublicProduct = Omit<Product, 'reviews'> & { reviews: PublicReview[] }
+
 /** Champs demandés via `select` pour les cartes du catalogue (payload réduit). */
 export const PRODUCT_SUMMARY_FIELDS = [
   'title',
@@ -81,11 +91,60 @@ export interface ProductsResponse<T = Product> {
   limit: number
 }
 
+/**
+ * Produit d'un panier DummyJSON. Ni catégorie ni stock : ils sont rechargés depuis
+ * /products/{id} avant la fusion (F9b).
+ */
+export interface ApiCartProduct {
+  id: number
+  title: string
+  price: number
+  quantity: number
+  total: number
+  discountPercentage: number
+  discountedTotal: number
+  thumbnail: string
+}
+
+/** Panier DummyJSON */
+export interface ApiCart {
+  id: number
+  products: ApiCartProduct[]
+  total: number
+  discountedTotal: number
+  userId: number
+  totalProducts: number
+  totalQuantity: number
+}
+
+/** Réponse de GET /carts/user/{id} : `carts: []` si le compte n'a pas de panier */
+export interface UserCartsResponse {
+  carts: ApiCart[]
+  total: number
+  skip: number
+  limit: number
+}
+
+/** Réponse de POST /carts/add : DummyJSON simule la commande, rien n'est enregistré */
+export interface CreatedCart {
+  id: number
+  userId: number
+  totalProducts: number
+  totalQuantity: number
+}
+
 /** Élément de GET /products/categories */
 export interface Category {
   slug: string
   name: string
   url: string
+}
+
+/** Adresse d'un utilisateur DummyJSON (champs utilisés pour pré-remplir les coordonnées) */
+export interface UserAddress {
+  address: string
+  city: string
+  postalCode: string
 }
 
 /** Utilisateur renvoyé par GET /auth/me (champs utilisés par l'application) */
@@ -99,6 +158,7 @@ export interface User {
   image: string
   phone?: string
   age?: number
+  address?: UserAddress
 }
 
 export interface AuthTokens {

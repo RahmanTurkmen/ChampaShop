@@ -1,8 +1,11 @@
 import type { ComputedRef, Ref } from 'vue'
 import {
+  accountCartLines,
   checkQuantity,
   countItems,
   parseCartCookie,
+  prepareLoginMerge,
+  productIdsToLoad,
   toPromotionLines,
   upsertLine,
   type CartProduct,
@@ -20,11 +23,21 @@ export interface CartDisplayLine {
   quantity: number
 }
 
+/** Résultat de la fusion à la connexion, annoncé par le layout (F9b) */
+export interface MergeNotice {
+  message: string
+  error: boolean
+}
+
+const MERGE_FAILED_MESSAGE =
+  "Le panier de votre compte n'a pas pu être récupéré : votre panier actuel est conservé."
+
 export interface CartStore {
   lines: ComputedRef<CookieCartLine[]>
   products: Ref<Record<number, CartProduct>>
   promoCode: Ref<string>
   notice: Ref<string | null>
+  mergeNotice: Ref<MergeNotice | null>
   itemCount: ComputedRef<number>
   displayLines: ComputedRef<CartDisplayLine[]>
   summary: ComputedRef<CartSummary>
@@ -35,6 +48,9 @@ export interface CartStore {
   clear: () => void
   applyPromoCode: (code: string) => void
   loadProducts: () => Promise<void>
+  updateProducts: (fresh: CartProduct[]) => void
+  mergeAccountCart: (userId: number) => Promise<void>
+  dismissMergeNotice: () => void
 }
 
 /**
@@ -59,6 +75,8 @@ export const useCartStore = defineStore('cart', (): CartStore => {
   const products = ref<Record<number, CartProduct>>({})
   /** Dernier message à afficher à l'utilisateur (ex. : stock insuffisant) */
   const notice = ref<string | null>(null)
+  /** Message de la fusion à la connexion (F9b) */
+  const mergeNotice = ref<MergeNotice | null>(null)
 
   const lines = computed<CookieCartLine[]>(() => parseCartCookie(cookie.value))
   const itemCount = computed<number>(() => countItems(lines.value))
@@ -144,11 +162,67 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     products.value = next
   }
 
+  /** Remplace les données connues (stock compris) par des produits fraîchement rechargés */
+  function updateProducts(fresh: CartProduct[]): void {
+    const next = { ...products.value }
+    for (const product of fresh) next[product.id] = product
+    products.value = next
+  }
+
+  /**
+   * Fusionne le panier du compte dans celui du visiteur (F9b). Appelée par la page de connexion,
+   * dans le navigateur, juste après une connexion réussie : un rechargement de page ne refusionne
+   * donc pas, et Playwright peut simuler le panier du compte avec `page.route()`.
+   * Ne lève jamais d'erreur : en cas d'échec, le panier du visiteur reste tel quel, un message
+   * d'erreur est annoncé et la connexion reste réussie.
+   */
+  async function mergeAccountCart(userId: number): Promise<void> {
+    mergeNotice.value = null
+    const guest = lines.value
+    try {
+      const account = accountCartLines(await api.getUserCart(userId))
+      // Compte sans panier : rien ne change, aucun message
+      if (account.length === 0) return
+
+      // Les paniers DummyJSON n'ont ni catégorie ni stock : on les charge (en parallèle)
+      const ids = productIdsToLoad(guest, account, products.value)
+      const results = await Promise.allSettled(ids.map((id) => api.getCartProduct(id)))
+      const next = { ...products.value }
+      const missingIds = new Set<number>()
+      results.forEach((result, index) => {
+        const id = ids[index]
+        if (id === undefined) return
+        if (result.status === 'fulfilled') next[id] = result.value
+        else if (getHttpStatus(result.reason) === 404) missingIds.add(id)
+      })
+      products.value = next
+
+      const merge = prepareLoginMerge(guest, account, next, missingIds)
+      if (!merge) {
+        mergeNotice.value = { message: MERGE_FAILED_MESSAGE, error: true }
+        return
+      }
+      saveLines(merge.lines)
+      mergeNotice.value = merge.summary.message
+        ? { message: merge.summary.message, error: false }
+        : null
+    } catch (error) {
+      // Utilisateur inconnu de /carts/user (404) : comme un compte sans panier
+      if (getHttpStatus(error) === 404) return
+      mergeNotice.value = { message: MERGE_FAILED_MESSAGE, error: true }
+    }
+  }
+
+  function dismissMergeNotice(): void {
+    mergeNotice.value = null
+  }
+
   return {
     lines,
     products,
     promoCode,
     notice,
+    mergeNotice,
     itemCount,
     displayLines,
     summary,
@@ -159,5 +233,8 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     clear,
     applyPromoCode,
     loadProducts,
+    updateProducts,
+    mergeAccountCart,
+    dismissMergeNotice,
   }
 })
