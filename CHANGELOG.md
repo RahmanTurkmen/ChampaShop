@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de ChampaShop. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.0] - Semaine 3
+
+### Ajouté
+
+- F8 Avis produits sur la fiche : tri (date, note) et filtre par notes multiples synchronisés dans l'URL sans nouvel appel réseau, histogramme de répartition en SVG fait main, cliquable au clavier (`aria-pressed`), nombre d'avis affichés annoncé. Fonctions pures dans `utils/reviews.ts`. RGPD : aucune adresse e-mail d'auteur dans le HTML ni dans `__NUXT_DATA__` (#42, #44, #46).
+- F9 Fusion du panier à la connexion : le panier du compte (`GET /carts/user/{id}`) est fusionné avec celui du visiteur (plus grande quantité, plafonnée au stock), le résultat est annoncé et un échec garde le panier du visiteur (#43, #45).
+- F9 Tunnel de commande `/commande` en 5 étapes (panier, connexion, coordonnées, livraison et paiement, confirmation) : focus et titre « Étape n sur 5 » à chaque étape, `aria-current="step"`, formulaire validé avec Zod et récapitulatif d'erreurs focalisé, paiement fictif, commande simulée par `POST /carts/add` (#47, #50, #51).
+- Tests : seuils de couverture ≥ 90 % (lignes, branches, fonctions) sur `utils/promotions.ts`, tests de non-régression des promotions, Playwright exécuté en CI sur le build de production avec le parcours « invité → connexion → fusion → commande » (#48, #49, #52).
+- Accessibilité : audit et compte rendu dans `docs/accessibilite.md`, rapports Lighthouse (12 pages, accessibilité à 100) dans `docs/lighthouse/`, Lighthouse CI avec un seuil de 95 (#53, #54).
+- README final : installation, architecture, choix techniques, rôles et liens (#55).
+
+### Corrigé
+
+- Accessibilité : cible du logo portée à 44 px, contraste de l'anneau de focus en thème clair, focus visible sur les cartes du catalogue, focus conservé à la suppression d'une ligne du panier, changement de page du catalogue annoncé (#53).
+- Tests e2e : attente de l'hydratation de la page avant d'agir, pour supprimer des échecs aléatoires.
+
 ## [0.2.1] - Correctif
 
 ### Corrigé
