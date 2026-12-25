@@ -23,3 +23,5 @@ Format : date · outil · ce que j'ai demandé · ce que j'ai gardé / modifié 
 | 16/12 | Claude Code | Relire ma PR #78 et mesurer le tunnel connecté | Corrigé la saisie de l'étape 3, qui bloquait la mesure. J'ai lancé moi-même le script avec le compte de démo : 12 pages à 100. |
 | 22/12 | Claude Code | Issue #53 : parcours clavier du site, puis correction de 2 défauts de focus (cartes du catalogue, suppression d'une ligne du panier) | Parcours fait par l'IA dans Chrome, NVDA non testé. Gardé les 2 corrections, vérifiées au clavier. Pagination non corrigée. |
 | 22/12 | Claude Code | Appliquer la remarque de Rahman sur ma PR #81 | Gardé : le focus se calcule sur les lignes affichées du panier. |
+| 22/12 | Claude Code | Test NVDA de la #53 | NVDA sans voix, journal lu par l'IA qui pilotait Chrome : 5 points OK, 3 remarques mineures. Personne n'a écouté, j'ai fait la connexion moi-même. |
+| 23/12 | Claude Code | Release v1.0.0 (#56) : version, CHANGELOG, tag et GitHub Release | Gardé : CHANGELOG relu et approuvé par Rahman, site Vercel vérifié après le déploiement. |
