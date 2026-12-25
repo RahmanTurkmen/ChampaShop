@@ -133,7 +133,7 @@ describe('buildCompareRows', () => {
     const rating = row(rows, 'rating')
     expect(rating.cells.map((cell) => cell.best)).toEqual([true, false, true])
     expect(rating.bestLabel).toBe('Meilleure note')
-    expect(rating.cells[0]?.text).toBe('4.5 / 5')
+    expect(rating.cells[0]?.text).toBe('4,5/5')
   })
 
   it('met en avant le stock le plus élevé et affiche la disponibilité traduite', () => {

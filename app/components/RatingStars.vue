@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { formatRating, roundRating } from '~/utils/rating'
+
 const props = defineProps<{ rating: number }>()
 
-const rounded = computed<number>(() => Math.round(props.rating * 10) / 10)
+const rounded = computed<number>(() => roundRating(props.rating))
 const filled = computed<number>(() => Math.round(props.rating))
 </script>
 
@@ -10,8 +12,8 @@ const filled = computed<number>(() => Math.round(props.rating))
     <span aria-hidden="true" class="rating__stars">
       {{ '★'.repeat(filled) }}<span class="rating__empty">{{ '★'.repeat(5 - filled) }}</span>
     </span>
-    <span class="rating__value">{{ rounded.toLocaleString('fr-FR') }}/5</span>
-    <span class="sr-only">Note : {{ rounded.toLocaleString('fr-FR') }} sur 5</span>
+    <span class="rating__value">{{ formatRating(rounded) }}/5</span>
+    <span class="sr-only">Note : {{ formatRating(rounded) }} sur 5</span>
   </span>
 </template>
 
