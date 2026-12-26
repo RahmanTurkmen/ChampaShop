@@ -2,7 +2,7 @@ import type { ComputedRef, Ref } from 'vue'
 import type { AuthTokens, LoginPayload, LoginResponse, User } from '~/types/dummyjson'
 import { authFetchWithRetry } from '~/utils/authFetch'
 import { getHttpStatus, isUnauthorized } from '~/utils/http'
-import { retryOnTransient } from '~/utils/retry'
+import { isTransientError, retryOnTransient } from '~/utils/retry'
 import { createSingleFlight } from '~/utils/singleFlight'
 
 /** Identifiants ou refresh token rejetés par l'API : la session n'est plus valide. */
@@ -73,7 +73,9 @@ export const useAuthStore = defineStore('auth', (): AuthStore => {
       accessToken.value = tokens.accessToken
       refreshToken.value = tokens.refreshToken
     } catch (error) {
-      clearSession()
+      // Refresh refusé (400/401/403) : la session est finie. Une panne passagère (réseau, 5xx)
+      // garde les jetons pour que la tentative suivante puisse rafraîchir.
+      if (!isTransientError(error)) clearSession()
       throw error
     }
   })
