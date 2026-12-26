@@ -11,10 +11,11 @@ Compte rendu de l'audit de la semaine 3 (issue #53). Ce document sépare ce qui 
 | Parcours clavier de toutes les pages : ordre de tabulation, pas de piège, focus visible (existence du style et contraste) | Script Playwright qui envoie de **vraies touches** Tab dans Chromium (Windows 11, Chromium 1255) sur le build de production, 9 écrans, panier et comparateur remplis | Fait (voir tableau) |
 | Parcours clavier de tout le site avec de vraies touches, dans Chrome, thème sombre, build de production de `develop` (22/12) : ordre, pièges, annonces `aria-live`, tunnel complet | **Assistant IA** qui pilote Chrome (pas une personne à la main) | **Fait**, voir « Parcours clavier dans Chrome » |
 | Parcours clavier **par une personne**, à la main : est-ce que l'ordre est naturel, le focus bien visible à l'œil sur chaque fond ? | Navigateur + clavier, souris ignorée | **À faire** |
-| Lecteur d'écran : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » (22/12) | NVDA 2026.3.3, Chrome, Windows 11, build de production de `release/v1.0.0`. NVDA **sans voix**, journal en mode debug lu par un **assistant IA** qui pilotait Chrome : ce que NVDA dirait, pas ce qu'une personne entend | **Fait, sans écoute humaine**, voir « Test NVDA » |
-| Écoute de NVDA **par une personne** (voix, mode navigation, touche H, listes de liens) | NVDA avec la voix, au clavier | **À faire** |
+| Lecteur d'écran : étapes, erreurs, fusion du panier, graphique d'avis, « Comparateur plein » (22/12) | NVDA 2026.3.3, Chrome, Windows 11, build de production de `release/v1.0.0`. NVDA **sans voix**, journal en mode debug lu par un **assistant IA** qui pilotait Chrome : ce que NVDA dirait, pas ce qu'une personne entend | **Fait**, puis refait avec la voix par Adam (26/12), voir « Test NVDA » |
+| Écoute de NVDA **par une personne**, avec la voix, sur les 5 points | NVDA avec la voix, au clavier (Adam, 26/12) | **Fait** : les 5 points sont OK |
+| Raccourcis de NVDA propres au mode navigation (touche H, listes de liens et de titres) | NVDA avec la voix | **À faire** : non testés |
 
-**Ce qui est fait par script et ce qui est fait à la main.** Le parcours de Tab ci-dessous a été fait par script avec de vraies touches clavier : il prouve qu'aucune page ne piège le clavier et que chaque élément a un style de focus ; il ne remplace ni le test humain, ni l'écoute de NVDA par une personne, qui restent **à faire à la main** par l'équipe (voir « À faire avant la release »). Le test NVDA du 22/12 a été fait par un assistant IA qui lisait le journal de NVDA : personne n'a écouté.
+**Ce qui est fait par script et ce qui est fait à la main.** Le parcours de Tab ci-dessous a été fait par script avec de vraies touches clavier : il prouve qu'aucune page ne piège le clavier et que chaque élément a un style de focus ; il ne remplace pas le test humain au clavier, qui reste **à faire à la main** par l'équipe (voir « À faire avant la release »). Le test NVDA du 22/12 a été fait par un assistant IA qui lisait le journal de NVDA, sans que personne n'écoute ; Adam l'a ensuite refait lui-même avec la voix (26/12).
 
 Ce que le script ne peut pas dire : si l'ordre de tabulation est **logique**, si les annonces sont **compréhensibles**, si le focus visible se voit sur tous les fonds. Un score Lighthouse de 100 ne le prouve pas non plus : l'outil vérifie des règles mécaniques (un `alt` existe) et non leur pertinence (le texte est-il utile ?) ni le parcours réel d'un utilisateur au clavier.
 
@@ -64,7 +65,7 @@ Défauts trouvés : n°4, n°5 et n°6 du tableau ci-dessous. Remarques mineures
 
 ## Test NVDA (assistant IA, 22/12)
 
-**Méthode, honnêtement.** NVDA 2026.3.3 sous Windows 11 avec Chrome, sur le build de production de `release/v1.0.0`. NVDA tournait **sans voix**, avec le journal en mode debug. Un **assistant IA a piloté Chrome et lu dans le journal ce que NVDA aurait dit**. **Personne n'a écouté.** Les raccourcis propres à NVDA (mode navigation, touche H, listes de liens et de titres) n'ont **pas** été testés. Seule la connexion du test de fusion du panier a été faite à la main.
+**Méthode, honnêtement.** NVDA 2026.3.3 sous Windows 11 avec Chrome, sur le build de production de `release/v1.0.0`. NVDA tournait **sans voix**, avec le journal en mode debug. Un **assistant IA a piloté Chrome et lu dans le journal ce que NVDA aurait dit**. **Personne n'a écouté.** Les raccourcis propres à NVDA (mode navigation, touche H, listes de liens et de titres) n'ont **pas** été testés. **Mise à jour du 26/12 :** Adam a refait lui-même les 5 points avec la voix de NVDA, tout est OK. Les raccourcis du mode navigation restent non testés. Seule la connexion du test de fusion du panier a été faite à la main.
 
 | Point | Ce que NVDA a annoncé (journal) | Résultat |
 |---|---|---|
@@ -105,7 +106,8 @@ Honnêteté : six défauts réels trouvés en tout, tous corrigés (PR #81, #82 
 
 - [ ] Parcours clavier **à la main par une personne** : accueil, catalogue (recherche, filtres, pagination), fiche produit (galerie, avis, histogramme), panier, comparateur, tunnel complet ; noter ordre de tabulation et focus visible, nom et date
 - [x] Test NVDA par journal (22/12) : annonce des étapes du tunnel, erreurs de formulaire, message de fusion du panier, graphique d'avis, « Comparateur plein » : résultats ci-dessus. **Personne n'a écouté NVDA**
-- [ ] Écoute de NVDA **par une personne** avec la voix : mode navigation, touche H, listes, au moins le tunnel et la fiche produit
+- [x] Écoute de NVDA **par une personne** avec la voix (Adam, 26/12) : tunnel, erreurs de formulaire, fusion du panier, histogramme des avis, comparateur plein, tout OK
+- [ ] Raccourcis du mode navigation de NVDA (touche H, listes de liens et de titres) : **non testés**, personne ne les a essayés
 - [x] Parcours clavier dans Chrome avec de vraies touches, mené par un assistant IA (22/12) : résultats ci-dessus. **Ce n'est pas le parcours à la main de la case précédente**
 - [ ] Compléter le tableau des problèmes avec ce que l'écoute de NVDA et le parcours à la main trouveront (n°4 à n°6 ajoutés ; les six défauts trouvés sont corrigés par les PR #81, #82 et #83, toutes mergées)
 - [ ] Matériel et logiciels utilisés : parcours IA dans Chrome (version non relevée), build de production de `develop`, thème sombre, 22/12. NVDA 2026.3.3, Chrome (version non relevée), Windows 11, build de production de `release/v1.0.0`, 22/12. Reste à renseigner : le matériel de l'écoute par une personne
